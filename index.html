@@ -41,187 +41,32 @@
       --coffee-btn-hover: #b45309;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    }
-
-    body {
-      background-color: var(--bg);
-      color: var(--text);
-      display: flex;
-      justify-content: center;
-      padding: 2.5rem 1rem;
-      min-height: 100vh;
-      transition: background-color 0.2s, color 0.2s;
-    }
-
-    .container {
-      width: 100%;
-      max-width: 920px;
-    }
-
-    .top-bar {
-      display: flex;
-      justify-content: flex-end;
-      margin-bottom: 1rem;
-    }
-
-    .theme-btn {
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 0.4rem 0.85rem;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      cursor: pointer;
-    }
-
-    header {
-      text-align: center;
-      margin-bottom: 2rem;
-    }
-
-    header h1 {
-      font-size: 2rem;
-      margin-bottom: 0.5rem;
-    }
-
-    header p {
-      color: var(--muted);
-      font-size: 1.02rem;
-      max-width: 580px;
-      margin: 0 auto 1.25rem auto;
-      line-height: 1.5;
-    }
-
-    .privacy-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      background: var(--badge-bg);
-      color: var(--badge-text);
-      border: 1px solid var(--badge-border);
-      border-radius: 999px;
-      padding: 0.5rem 1.1rem;
-      font-size: 0.86rem;
-      font-weight: 500;
-    }
-
-    /* Cuadrícula de herramientas */
-    .tools-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 1.25rem;
-      margin-bottom: 2.5rem;
-    }
-
-    .tool-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 1.75rem;
-      text-decoration: none;
-      color: inherit;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
-    }
-
-    .tool-card:hover {
-      transform: translateY(-4px);
-      border-color: var(--primary);
-      box-shadow: 0 10px 25px rgba(37, 99, 235, 0.12);
-    }
-
-    .tool-icon {
-      font-size: 2.2rem;
-      margin-bottom: 0.9rem;
-    }
-
-    .tool-card h2 {
-      font-size: 1.25rem;
-      margin-bottom: 0.5rem;
-    }
-
-    .tool-card p {
-      color: var(--muted);
-      font-size: 0.92rem;
-      line-height: 1.45;
-      margin-bottom: 1.4rem;
-    }
-
-    .tool-cta {
-      color: var(--primary);
-      font-weight: 600;
-      font-size: 0.92rem;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.35rem;
-    }
-
-    /* Sección de invitar un café */
-    .coffee-section {
-      background: var(--coffee-bg);
-      border: 1px solid var(--coffee-border);
-      border-radius: 16px;
-      padding: 1.75rem;
-      text-align: center;
-      margin-bottom: 2rem;
-    }
-
-    .coffee-section h3 {
-      color: var(--coffee-text);
-      font-size: 1.2rem;
-      margin-bottom: 0.4rem;
-    }
-
-    .coffee-section p {
-      color: var(--muted);
-      font-size: 0.92rem;
-      margin-bottom: 1.25rem;
-    }
-
-    .coffee-buttons {
-      display: flex;
-      justify-content: center;
-      gap: 0.85rem;
-      flex-wrap: wrap;
-    }
-
-    .coffee-btn {
-      background: var(--coffee-btn);
-      color: #ffffff;
-      text-decoration: none;
-      font-weight: 700;
-      font-size: 0.95rem;
-      padding: 0.7rem 1.4rem;
-      border-radius: 10px;
-      transition: background 0.15s, transform 0.15s;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-    }
-
-    .coffee-btn:hover {
-      background: var(--coffee-btn-hover);
-      transform: translateY(-2px);
-    }
-
-    footer {
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.85rem;
-      line-height: 1.5;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    body { background-color: var(--bg); color: var(--text); display: flex; justify-content: center; padding: 2.5rem 1rem; min-height: 100vh; transition: background-color 0.2s, color 0.2s; }
+    .container { width: 100%; max-width: 920px; }
+    .top-bar { display: flex; justify-content: flex-end; margin-bottom: 1rem; }
+    .theme-btn { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 0.4rem 0.85rem; border-radius: 999px; font-size: 0.82rem; cursor: pointer; }
+    header { text-align: center; margin-bottom: 2rem; }
+    header h1 { font-size: 2rem; margin-bottom: 0.5rem; }
+    header p { color: var(--muted); font-size: 1.02rem; max-width: 580px; margin: 0 auto 1.25rem auto; line-height: 1.5; }
+    .privacy-badge { display: inline-flex; align-items: center; gap: 0.5rem; background: var(--badge-bg); color: var(--badge-text); border: 1px solid var(--badge-border); border-radius: 999px; padding: 0.5rem 1.1rem; font-size: 0.86rem; font-weight: 500; }
+    .tools-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.25rem; margin-bottom: 2.5rem; }
+    .tool-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 1.75rem; text-decoration: none; color: inherit; display: flex; flex-direction: column; justify-content: space-between; transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s; box-shadow: 0 4px 14px rgba(0,0,0,0.04); }
+    .tool-card:hover { transform: translateY(-4px); border-color: var(--primary); box-shadow: 0 10px 25px rgba(37,99,235,0.12); }
+    .tool-icon { font-size: 2.2rem; margin-bottom: 0.9rem; }
+    .tool-card h2 { font-size: 1.25rem; margin-bottom: 0.5rem; }
+    .tool-card p { color: var(--muted); font-size: 0.92rem; line-height: 1.45; margin-bottom: 1.4rem; }
+    .tool-cta { color: var(--primary); font-weight: 600; font-size: 0.92rem; }
+    .coffee-section { background: var(--coffee-bg); border: 1px solid var(--coffee-border); border-radius: 16px; padding: 1.75rem; text-align: center; margin-bottom: 2rem; }
+    .coffee-section h3 { color: var(--coffee-text); font-size: 1.2rem; margin-bottom: 0.4rem; }
+    .coffee-section p { color: var(--muted); font-size: 0.92rem; margin-bottom: 1.25rem; }
+    .coffee-buttons { display: flex; justify-content: center; gap: 0.85rem; flex-wrap: wrap; }
+    .coffee-btn { background: var(--coffee-btn); color: #ffffff; text-decoration: none; font-weight: 700; font-size: 0.95rem; padding: 0.7rem 1.4rem; border-radius: 10px; transition: background 0.15s, transform 0.15s; }
+    .coffee-btn:hover { background: var(--coffee-btn-hover); transform: translateY(-2px); }
+    footer { text-align: center; color: var(--muted); font-size: 0.85rem; }
   </style>
 </head>
 <body>
-
   <div class="container">
     <div class="top-bar">
       <button type="button" class="theme-btn" id="themeToggle">🌙 Modo oscuro</button>
@@ -230,14 +75,11 @@
     <header>
       <h1>Herramientas PDF Gratis</h1>
       <p>Edita tus documentos en segundos, sin registros, sin marcas de agua y con total privacidad.</p>
-      <div class="privacy-badge">
-        🔒 Todo se procesa en tu propio computador o celular. Nada se sube a la nube.
-      </div>
+      <div class="privacy-badge">🔒 Todo se procesa en tu propio computador o celular. Nada se sube a la nube.</div>
     </header>
 
     <main class="tools-grid">
-      <!-- Tarjeta 1: Dividir PDF -->
-      <a href="https://sites.google.com/view/divisor-de-pdf-gran-tamano/full-page-embed?authuser=0" class="tool-card">
+      <a href="./dividir-pdf/" class="tool-card">
         <div>
           <div class="tool-icon">✂️</div>
           <h2>Dividir PDF por tamaño</h2>
@@ -246,7 +88,6 @@
         <span class="tool-cta">Abrir divisor →</span>
       </a>
 
-      <!-- Tarjeta 2: Unir PDF -->
       <a href="./unir-pdf/" class="tool-card">
         <div>
           <div class="tool-icon">📑</div>
@@ -256,7 +97,6 @@
         <span class="tool-cta">Abrir unidor →</span>
       </a>
 
-      <!-- Tarjeta 3: Imágenes a PDF -->
       <a href="./imagenes-a-pdf/" class="tool-card">
         <div>
           <div class="tool-icon">🖼️</div>
@@ -267,20 +107,13 @@
       </a>
     </main>
 
-    <!-- Sección de agradecimiento / Café -->
     <section class="coffee-section">
       <h3>☕ ¿Te sirvió alguna herramienta?</h3>
       <p>Estas utilidades son 100% gratuitas y sin límites. Si te ahorraron tiempo, puedes invitarme un café como agradecimiento:</p>
       <div class="coffee-buttons">
-        <a href="https://mpago.la/TU-LINK-500" target="_blank" rel="noopener" class="coffee-btn">
-          ☕ $500
-        </a>
-        <a href="https://mpago.la/TU-LINK-1000" target="_blank" rel="noopener" class="coffee-btn">
-          ☕ $1.000
-        </a>
-        <a href="https://mpago.la/TU-LINK-2000" target="_blank" rel="noopener" class="coffee-btn">
-          ☕ $2.000
-        </a>
+        <a href="https://mpago.la/TU-LINK-500" target="_blank" rel="noopener" class="coffee-btn">☕ $500</a>
+        <a href="https://mpago.la/TU-LINK-1000" target="_blank" rel="noopener" class="coffee-btn">☕ $1.000</a>
+        <a href="https://mpago.la/TU-LINK-2000" target="_blank" rel="noopener" class="coffee-btn">☕ $2.000</a>
       </div>
     </section>
 
@@ -291,19 +124,13 @@
 
   <script>
     const themeToggle = document.getElementById('themeToggle');
-
-    function applyTheme(theme) {
-      document.documentElement.setAttribute('data-theme', theme);
-      themeToggle.textContent = theme === 'dark' ? '☀️ Modo claro' : '🌙 Modo oscuro';
+    function applyTheme(t) {
+      document.documentElement.setAttribute('data-theme', t);
+      themeToggle.textContent = t === 'dark' ? '☀️ Modo claro' : '🌙 Modo oscuro';
     }
-
-    const savedTheme = localStorage.getItem('pdf_theme') ||
-      (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-    applyTheme(savedTheme);
-
+    applyTheme(localStorage.getItem('pdf_theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
     themeToggle.addEventListener('click', () => {
-      const current = document.documentElement.getAttribute('data-theme');
-      const next = current === 'dark' ? 'light' : 'dark';
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
       localStorage.setItem('pdf_theme', next);
       applyTheme(next);
     });
