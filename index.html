@@ -3,31 +3,24 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Unir PDF Gratis - 100% Privado y con Vista Previa</title>
-  <!-- pdf-lib para unir y rotar páginas -->
-  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
-  <!-- PDF.js para renderizar las miniaturas -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <title>Herramientas PDF Gratis - 100% Privadas y Locales</title>
   <style>
     :root {
       --primary: #2563eb;
       --primary-hover: #1d4ed8;
       --bg: #f8fafc;
       --card: #ffffff;
-      --item-bg: #f8fafc;
-      --drop-bg: #f1f5f9;
       --text: #0f172a;
       --muted: #64748b;
       --border: #e2e8f0;
-      --danger: #ef4444;
       --badge-bg: #eff6ff;
       --badge-text: #1e40af;
       --badge-border: #bfdbfe;
-      --success-bg: #ecfdf5;
-      --success-border: #a7f3d0;
-      --success-text: #065f46;
-      --btn-sec-bg: #e2e8f0;
-      --btn-sec-hover: #cbd5e1;
+      --coffee-bg: #fffbeb;
+      --coffee-border: #fde68a;
+      --coffee-text: #92400e;
+      --coffee-btn: #f59e0b;
+      --coffee-btn-hover: #d97706;
     }
 
     [data-theme="dark"] {
@@ -35,20 +28,17 @@
       --primary-hover: #60a5fa;
       --bg: #0f172a;
       --card: #1e293b;
-      --item-bg: #0f172a;
-      --drop-bg: #172033;
       --text: #f8fafc;
       --muted: #94a3b8;
       --border: #334155;
-      --danger: #f87171;
       --badge-bg: #1e3a8a;
       --badge-text: #dbeafe;
       --badge-border: #2563eb;
-      --success-bg: #064e3b;
-      --success-border: #059669;
-      --success-text: #d1fae5;
-      --btn-sec-bg: #334155;
-      --btn-sec-hover: #475569;
+      --coffee-bg: #271f0b;
+      --coffee-border: #78350f;
+      --coffee-text: #fde68a;
+      --coffee-btn: #d97706;
+      --coffee-btn-hover: #b45309;
     }
 
     * {
@@ -63,420 +53,170 @@
       color: var(--text);
       display: flex;
       justify-content: center;
-      padding: 2rem 1rem;
+      padding: 2.5rem 1rem;
       min-height: 100vh;
       transition: background-color 0.2s, color 0.2s;
     }
 
     .container {
       width: 100%;
-      max-width: 740px;
-      background: var(--card);
-      border-radius: 16px;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-      padding: 2rem;
-      border: 1px solid var(--border);
-      position: relative;
+      max-width: 920px;
     }
 
     .top-bar {
       display: flex;
       justify-content: flex-end;
-      margin-bottom: 0.5rem;
+      margin-bottom: 1rem;
     }
 
     .theme-btn {
-      background: var(--item-bg);
+      background: var(--card);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 0.35rem 0.75rem;
+      padding: 0.4rem 0.85rem;
       border-radius: 999px;
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       cursor: pointer;
-      transition: background 0.15s;
-    }
-
-    .theme-btn:hover {
-      background: var(--btn-sec-bg);
     }
 
     header {
       text-align: center;
-      margin-bottom: 1.25rem;
+      margin-bottom: 2rem;
     }
 
     header h1 {
-      font-size: 1.65rem;
-      margin-bottom: 0.4rem;
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
     }
 
     header p {
       color: var(--muted);
-      font-size: 0.95rem;
+      font-size: 1.02rem;
+      max-width: 580px;
+      margin: 0 auto 1.25rem auto;
+      line-height: 1.5;
     }
 
     .privacy-badge {
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      justify-content: center;
       gap: 0.5rem;
       background: var(--badge-bg);
       color: var(--badge-text);
       border: 1px solid var(--badge-border);
       border-radius: 999px;
-      padding: 0.45rem 1rem;
-      font-size: 0.84rem;
+      padding: 0.5rem 1.1rem;
+      font-size: 0.86rem;
       font-weight: 500;
-      margin: 0 auto 1.5rem auto;
-      width: fit-content;
-      text-align: center;
     }
 
-    .drop-zone {
-      border: 2px dashed var(--muted);
-      border-radius: 12px;
-      padding: 2rem 1rem;
-      text-align: center;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      background: var(--drop-bg);
-      margin-bottom: 1.5rem;
+    /* Cuadrícula de herramientas */
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 2.5rem;
     }
 
-    .drop-zone:hover, .drop-zone.dragover {
-      border-color: var(--primary);
-      background: var(--badge-bg);
-    }
-
-    .drop-zone p {
-      font-weight: 600;
-      color: var(--primary);
-      margin-bottom: 0.3rem;
-    }
-
-    .drop-zone span {
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-
-    #fileInput {
-      display: none;
-    }
-
-    .summary-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.85rem;
-      color: var(--muted);
-      margin-bottom: 0.75rem;
-      padding: 0 0.2rem;
-    }
-
-    .drag-hint {
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-bottom: 0.6rem;
-      text-align: center;
-    }
-
-    .file-list {
-      list-style: none;
-      margin-bottom: 1.5rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.75rem;
-    }
-
-    .file-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0.75rem;
-      background: var(--item-bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      gap: 0.9rem;
-      cursor: grab;
-      transition: transform 0.15s, border-color 0.15s, opacity 0.15s;
-    }
-
-    .file-item:active {
-      cursor: grabbing;
-    }
-
-    .file-item.dragging {
-      opacity: 0.45;
-      border: 1px dashed var(--primary);
-    }
-
-    .file-item.drag-over-item {
-      border: 2px solid var(--primary);
-      transform: scale(1.01);
-    }
-
-    .drag-handle {
-      color: var(--muted);
-      font-size: 1.1rem;
-      cursor: grab;
-      user-select: none;
-      padding: 0 2px;
-      flex-shrink: 0;
-    }
-
-    .thumb-wrap {
-      width: 56px;
-      height: 72px;
-      border-radius: 6px;
-      overflow: hidden;
-      background: #cbd5e1;
-      border: 1px solid var(--border);
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.7rem;
-      color: #334155;
-      position: relative;
-    }
-
-    .thumb-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      transition: transform 0.25s ease;
-    }
-
-    .order-tag {
-      position: absolute;
-      top: 3px;
-      left: 3px;
-      background: rgba(15, 23, 42, 0.85);
-      color: #ffffff;
-      font-size: 0.68rem;
-      font-weight: 700;
-      padding: 1px 5px;
-      border-radius: 4px;
-      z-index: 2;
-    }
-
-    .file-info {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      overflow: hidden;
-      flex: 1;
-    }
-
-    .file-details {
-      overflow: hidden;
-    }
-
-    .file-name {
-      font-weight: 600;
-      font-size: 0.93rem;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      margin-bottom: 0.2rem;
-    }
-
-    .file-meta {
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-
-    .file-actions {
-      display: flex;
-      align-items: center;
-      gap: 0.35rem;
-      flex-shrink: 0;
-    }
-
-    .icon-btn {
+    .tool-card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 6px;
-      width: 32px;
-      height: 32px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.88rem;
-      color: var(--text);
-      transition: background 0.15s;
-    }
-
-    .icon-btn:hover:not(:disabled) {
-      background: var(--btn-sec-bg);
-    }
-
-    .icon-btn:disabled {
-      opacity: 0.35;
-      cursor: not-allowed;
-    }
-
-    .icon-btn.rotate:hover {
-      background: var(--badge-bg);
-      color: var(--primary);
-      border-color: var(--primary);
-    }
-
-    .icon-btn.delete:hover {
-      background: #fee2e2;
-      color: var(--danger);
-      border-color: #fecaca;
-    }
-
-    .controls {
+      border-radius: 16px;
+      padding: 1.75rem;
+      text-decoration: none;
+      color: inherit;
       display: flex;
       flex-direction: column;
-      gap: 1rem;
+      justify-content: space-between;
+      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
     }
 
-    .name-input-group {
-      display: flex;
-      flex-direction: column;
-      gap: 0.35rem;
-    }
-
-    .name-input-group label {
-      font-size: 0.88rem;
-      font-weight: 600;
-      color: var(--muted);
-    }
-
-    .name-input-group input {
-      padding: 0.7rem 0.9rem;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 0.95rem;
-      background: var(--item-bg);
-      color: var(--text);
-      outline: none;
-    }
-
-    .name-input-group input:focus {
+    .tool-card:hover {
+      transform: translateY(-4px);
       border-color: var(--primary);
+      box-shadow: 0 10px 25px rgba(37, 99, 235, 0.12);
     }
 
-    .btn-row {
-      display: flex;
-      gap: 0.75rem;
+    .tool-icon {
+      font-size: 2.2rem;
+      margin-bottom: 0.9rem;
     }
 
-    .btn {
-      padding: 0.85rem 1.2rem;
-      border-radius: 10px;
-      font-weight: 600;
-      font-size: 0.95rem;
-      cursor: pointer;
-      border: none;
-      transition: all 0.2s;
-      text-align: center;
-    }
-
-    .btn-primary {
-      background: var(--primary);
-      color: #ffffff;
-      flex: 2;
-    }
-
-    .btn-primary:hover:not(:disabled) {
-      background: var(--primary-hover);
-    }
-
-    .btn-primary:disabled {
-      background: #94a3b8;
-      cursor: not-allowed;
-    }
-
-    .btn-secondary {
-      background: var(--btn-sec-bg);
-      color: var(--text);
-      flex: 1;
-    }
-
-    .btn-secondary:hover {
-      background: var(--btn-sec-hover);
-    }
-
-    .status-box {
-      margin-top: 1.25rem;
-      display: none;
-    }
-
-    .progress-bar-bg {
-      width: 100%;
-      height: 10px;
-      background: var(--btn-sec-bg);
-      border-radius: 999px;
-      overflow: hidden;
+    .tool-card h2 {
+      font-size: 1.25rem;
       margin-bottom: 0.5rem;
     }
 
-    .progress-bar-fill {
-      height: 100%;
-      width: 0%;
-      background: var(--primary);
-      transition: width 0.2s ease;
-    }
-
-    .status-text {
-      font-size: 0.88rem;
+    .tool-card p {
       color: var(--muted);
-      text-align: center;
+      font-size: 0.92rem;
+      line-height: 1.45;
+      margin-bottom: 1.4rem;
     }
 
-    .share-box {
-      display: none;
-      margin-top: 1.25rem;
-      padding: 1rem;
-      background: var(--success-bg);
-      border: 1px solid var(--success-border);
-      border-radius: 12px;
-      text-align: center;
-    }
-
-    .share-box p {
-      color: var(--success-text);
-      font-size: 0.9rem;
+    .tool-cta {
+      color: var(--primary);
       font-weight: 600;
-      margin-bottom: 0.7rem;
+      font-size: 0.92rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
     }
 
-    .share-actions {
+    /* Sección de invitar un café */
+    .coffee-section {
+      background: var(--coffee-bg);
+      border: 1px solid var(--coffee-border);
+      border-radius: 16px;
+      padding: 1.75rem;
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .coffee-section h3 {
+      color: var(--coffee-text);
+      font-size: 1.2rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .coffee-section p {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .coffee-buttons {
       display: flex;
       justify-content: center;
-      gap: 0.6rem;
+      gap: 0.85rem;
       flex-wrap: wrap;
     }
 
-    .share-btn {
-      padding: 0.5rem 0.9rem;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-      border: 1px solid #10b981;
-      background: var(--card);
-      color: var(--text);
+    .coffee-btn {
+      background: var(--coffee-btn);
+      color: #ffffff;
       text-decoration: none;
-      transition: background 0.15s;
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 0.7rem 1.4rem;
+      border-radius: 10px;
+      transition: background 0.15s, transform 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
     }
 
-    .share-btn:hover {
-      opacity: 0.85;
+    .coffee-btn:hover {
+      background: var(--coffee-btn-hover);
+      transform: translateY(-2px);
     }
 
-    @media (max-width: 520px) {
-      .container { padding: 1.25rem; }
-      .file-item { gap: 0.5rem; padding: 0.6rem; flex-wrap: wrap; }
-      .file-actions { width: 100%; justify-content: flex-end; margin-top: 0.25rem; }
-      .thumb-wrap { width: 46px; height: 60px; }
-      .drag-handle { display: none; }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      line-height: 1.5;
     }
   </style>
 </head>
@@ -488,85 +228,70 @@
     </div>
 
     <header>
-      <h1>Unir archivos PDF</h1>
-      <p>Arrastra para ordenar, rota páginas si están chuecas y combina tus documentos en segundos.</p>
+      <h1>Herramientas PDF Gratis</h1>
+      <p>Edita tus documentos en segundos, sin registros, sin marcas de agua y con total privacidad.</p>
+      <div class="privacy-badge">
+        🔒 Todo se procesa en tu propio computador o celular. Nada se sube a la nube.
+      </div>
     </header>
 
-    <div class="privacy-badge">
-      🔒 Tus archivos nunca salen de tu equipo. Procesamiento 100% local y privado.
-    </div>
+    <main class="tools-grid">
+      <!-- Tarjeta 1: Dividir PDF -->
+      <a href="https://sites.google.com/view/divisor-de-pdf-gran-tamano/full-page-embed?authuser=0" class="tool-card">
+        <div>
+          <div class="tool-icon">✂️</div>
+          <h2>Dividir PDF por tamaño</h2>
+          <p>Separa archivos PDF grandes en partes más livianas (por ejemplo, de máximo 30 MB) listas para subir a cualquier trámite.</p>
+        </div>
+        <span class="tool-cta">Abrir divisor →</span>
+      </a>
 
-    <div class="drop-zone" id="dropZone">
-      <p>+ Seleccionar o arrastrar archivos PDF</p>
-      <span>Puedes elegir varios a la vez o agregarlos de a uno</span>
-      <input type="file" id="fileInput" accept="application/pdf" multiple>
-    </div>
+      <!-- Tarjeta 2: Unir PDF -->
+      <a href="./unir-pdf/" class="tool-card">
+        <div>
+          <div class="tool-icon">📑</div>
+          <h2>Unir PDF</h2>
+          <p>Combina varios documentos en uno solo. Incluye vista previa en miniatura, arrastrar para ordenar y rotación de páginas.</p>
+        </div>
+        <span class="tool-cta">Abrir unidor →</span>
+      </a>
 
-    <div id="summaryBar" class="summary-bar" style="display: none;">
-      <span id="fileCountText">0 archivos</span>
-      <span id="totalSizeText">Total: 0 MB</span>
-    </div>
-    <div id="dragHint" class="drag-hint" style="display: none;">
-      💡 Arrastra las tarjetas con el mouse para cambiar el orden (o usa ▲ ▼)
-    </div>
+      <!-- Tarjeta 3: Imágenes a PDF -->
+      <a href="./imagenes-a-pdf/" class="tool-card">
+        <div>
+          <div class="tool-icon">🖼️</div>
+          <h2>Imágenes a PDF</h2>
+          <p>Convierte tus fotos (JPG, PNG, WEBP) en un solo PDF ordenado. Elige tamaño A4, Carta, orientación y márgenes.</p>
+        </div>
+        <span class="tool-cta">Abrir conversor →</span>
+      </a>
+    </main>
 
-    <ul class="file-list" id="fileList"></ul>
-
-    <div class="controls" id="controlsArea" style="display: none;">
-      <div class="name-input-group">
-        <label for="outputName">Nombre del archivo final:</label>
-        <input type="text" id="outputName" value="documento_unido" placeholder="Nombre del PDF">
+    <!-- Sección de agradecimiento / Café -->
+    <section class="coffee-section">
+      <h3>☕ ¿Te sirvió alguna herramienta?</h3>
+      <p>Estas utilidades son 100% gratuitas y sin límites. Si te ahorraron tiempo, puedes invitarme un café como agradecimiento:</p>
+      <div class="coffee-buttons">
+        <a href="https://mpago.la/TU-LINK-500" target="_blank" rel="noopener" class="coffee-btn">
+          ☕ $500
+        </a>
+        <a href="https://mpago.la/TU-LINK-1000" target="_blank" rel="noopener" class="coffee-btn">
+          ☕ $1.000
+        </a>
+        <a href="https://mpago.la/TU-LINK-2000" target="_blank" rel="noopener" class="coffee-btn">
+          ☕ $2.000
+        </a>
       </div>
+    </section>
 
-      <div class="btn-row">
-        <button type="button" class="btn btn-secondary" id="clearBtn">Limpiar todo</button>
-        <button type="button" class="btn btn-primary" id="mergeBtn">Unir PDFs ahora</button>
-      </div>
-    </div>
-
-    <div class="status-box" id="statusBox">
-      <div class="progress-bar-bg">
-        <div class="progress-bar-fill" id="progressFill"></div>
-      </div>
-      <div class="status-text" id="statusText">Preparando...</div>
-    </div>
-
-    <div class="share-box" id="shareBox">
-      <p>¿Te sirvió la herramienta? Compártela con quien la necesite:</p>
-      <div class="share-actions">
-        <button type="button" class="share-btn" id="copyLinkBtn">Copiar enlace</button>
-        <a href="#" target="_blank" rel="noopener" class="share-btn" id="whatsappShareBtn">Compartir por WhatsApp</a>
-      </div>
-    </div>
+    <footer>
+      <p>Herramientas PDF 100% locales y gratuitas · Procesamiento directo en tu navegador.</p>
+    </footer>
   </div>
 
   <script>
-    const { PDFDocument, degrees } = PDFLib;
-
-    if (window.pdfjsLib) {
-      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-    }
-
     const themeToggle = document.getElementById('themeToggle');
-    const dropZone = document.getElementById('dropZone');
-    const fileInput = document.getElementById('fileInput');
-    const fileListEl = document.getElementById('fileList');
-    const summaryBar = document.getElementById('summaryBar');
-    const dragHint = document.getElementById('dragHint');
-    const fileCountText = document.getElementById('fileCountText');
-    const totalSizeText = document.getElementById('totalSizeText');
-    const controlsArea = document.getElementById('controlsArea');
-    const outputNameInput = document.getElementById('outputName');
-    const mergeBtn = document.getElementById('mergeBtn');
-    const clearBtn = document.getElementById('clearBtn');
-    const statusBox = document.getElementById('statusBox');
-    const progressFill = document.getElementById('progressFill');
-    const statusText = document.getElementById('statusText');
-    const shareBox = document.getElementById('shareBox');
-    const copyLinkBtn = document.getElementById('copyLinkBtn');
-    const whatsappShareBtn = document.getElementById('whatsappShareBtn');
 
-    // Modo oscuro
     function applyTheme(theme) {
       document.documentElement.setAttribute('data-theme', theme);
       themeToggle.textContent = theme === 'dark' ? '☀️ Modo claro' : '🌙 Modo oscuro';
@@ -582,181 +307,6 @@
       localStorage.setItem('pdf_theme', next);
       applyTheme(next);
     });
-
-    // Lista de objetos: { id, file, thumbUrl, pages, loadingThumb, rotation }
-    let pdfItems = [];
-    let idCounter = 1;
-    let draggedIndex = null;
-
-    dropZone.addEventListener('click', () => fileInput.click());
-
-    fileInput.addEventListener('change', (e) => {
-      addFiles(e.target.files);
-      fileInput.value = '';
-    });
-
-    dropZone.addEventListener('dragover', (e) => {
-      e.preventDefault();
-      dropZone.classList.add('dragover');
-    });
-
-    dropZone.addEventListener('dragleave', () => {
-      dropZone.classList.remove('dragover');
-    });
-
-    dropZone.addEventListener('drop', (e) => {
-      e.preventDefault();
-      dropZone.classList.remove('dragover');
-      addFiles(e.dataTransfer.files);
-    });
-
-    function formatSize(bytes) {
-      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
-      return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
-    }
-
-    async function generateThumbnail(item) {
-      try {
-        const buffer = await item.file.arrayBuffer();
-        const loadingTask = pdfjsLib.getDocument({ data: buffer });
-        const pdf = await loadingTask.promise;
-        item.pages = pdf.numPages;
-
-        const page = await pdf.getPage(1);
-        const viewport = page.getViewport({ scale: 0.45 });
-
-        const canvas = document.createElement('canvas');
-        const context = canvas.getContext('2d');
-        canvas.width = viewport.width;
-        canvas.height = viewport.height;
-
-        await page.render({ canvasContext: context, viewport }).promise;
-        item.thumbUrl = canvas.toDataURL('image/jpeg', 0.75);
-      } catch (err) {
-        console.warn('No se pudo generar miniatura para', item.file.name, err);
-        item.thumbUrl = null;
-      } finally {
-        item.loadingThumb = false;
-        renderList();
-      }
-    }
-
-    function addFiles(fileList) {
-      const incoming = Array.from(fileList).filter(
-        file => file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')
-      );
-
-      if (incoming.length === 0) {
-        alert('Por favor, selecciona únicamente archivos en formato PDF.');
-        return;
-      }
-
-      shareBox.style.display = 'none';
-
-      incoming.forEach(file => {
-        const item = {
-          id: idCounter++,
-          file,
-          thumbUrl: null,
-          pages: null,
-          loadingThumb: true,
-          rotation: 0
-        };
-        pdfItems.push(item);
-        generateThumbnail(item);
-      });
-
-      renderList();
-    }
-
-    function moveFile(index, direction) {
-      const targetIndex = index + direction;
-      if (targetIndex < 0 || targetIndex >= pdfItems.length) return;
-      const temp = pdfItems[index];
-      pdfItems[index] = pdfItems[targetIndex];
-      pdfItems[targetIndex] = temp;
-      renderList();
-    }
-
-    function rotateFile(index) {
-      pdfItems[index].rotation = (pdfItems[index].rotation + 90) % 360;
-      renderList();
-    }
-
-    function removeFile(index) {
-      pdfItems.splice(index, 1);
-      renderList();
-    }
-
-    function renderList() {
-      fileListEl.innerHTML = '';
-
-      if (pdfItems.length === 0) {
-        summaryBar.style.display = 'none';
-        dragHint.style.display = 'none';
-        controlsArea.style.display = 'none';
-        statusBox.style.display = 'none';
-        shareBox.style.display = 'none';
-        return;
-      }
-
-      summaryBar.style.display = 'flex';
-      dragHint.style.display = pdfItems.length > 1 ? 'block' : 'none';
-      controlsArea.style.display = 'flex';
-
-      let totalBytes = 0;
-
-      pdfItems.forEach((item, index) => {
-        totalBytes += item.file.size;
-
-        const thumbContent = item.thumbUrl
-          ? `<img src="${item.thumbUrl}" alt="Vista previa" style="transform: rotate(${item.rotation}deg);">`
-          : (item.loadingThumb ? 'Cargando' : 'PDF');
-
-        const pagesText = item.pages !== null
-          ? ` · ${item.pages} pág${item.pages > 1 ? 's' : ''}`
-          : '';
-
-        const rotText = item.rotation > 0 ? ` · Rotado ${item.rotation}°` : '';
-
-        const li = document.createElement('li');
-        li.className = 'file-item';
-        li.draggable = true;
-        li.dataset.index = index;
-
-        li.addEventListener('dragstart', () => {
-          draggedIndex = index;
-          li.classList.add('dragging');
-        });
-
-        li.addEventListener('dragend', () => {
-          draggedIndex = null;
-          li.classList.remove('dragging');
-          document.querySelectorAll('.file-item').forEach(el => el.classList.remove('drag-over-item'));
-        });
-
-        li.addEventListener('dragover', (e) => {
-          e.preventDefault();
-          if (draggedIndex !== null && draggedIndex !== index) {
-            li.classList.add('drag-over-item');
-          }
-        });
-
-        li.addEventListener('dragleave', () => {
-          li.classList.remove('drag-over-item');
-        });
-
-        li.addEventListener('drop', (e) => {
-          e.preventDefault();
-          li.classList.remove('drag-over-item');
-          if (draggedIndex === null || draggedIndex === index) return;
-          const [moved] = pdfItems.splice(draggedIndex, 1);
-          pdfItems.splice(index, 0, moved);
-          renderList();
-        });
-
-        li.innerHTML = `
-          <div class="file-info">
-            <span class="drag-handle" title="Arrastrar para reordenar">⋮⋮</span>
-            <div class="thumb-wrap">
-              <span class="order-tag">#${inde
+  </script>
+</body>
+</html>
