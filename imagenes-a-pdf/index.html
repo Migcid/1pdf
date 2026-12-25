@@ -16,7 +16,7 @@
     [data-theme="dark"] {
       --primary: #3b82f6; --primary-hover: #60a5fa; --bg: #0f172a; --card: #1e293b;
       --item-bg: #0f172a; --drop-bg: #172033; --text: #f8fafc; --muted: #94a3b8;
-      --border: #334155; --danger: #f87171; --badge-bg: #1e3a8a; --badge-text: #dbeafe;
+      --border: #334155; --badge-bg: #1e3a8a; --badge-text: #dbeafe;
       --badge-border: #2563eb; --success-bg: #064e3b; --success-border: #059669;
       --success-text: #d1fae5; --btn-sec-bg: #334155; --btn-sec-hover: #475569;
     }
@@ -53,7 +53,7 @@
     .icon-btn { background: var(--card); border: 1px solid var(--border); border-radius: 6px; width: 32px; height: 32px; cursor: pointer; color: var(--text); }
     .icon-btn:disabled { opacity: 0.35; cursor: not-allowed; }
     .icon-btn.delete:hover { background: #fee2e2; color: var(--danger); border-color: #fecaca; }
-    .options-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.9rem; margin-bottom: 1rem; padding: 1rem; background: var(--item-bg); border: 1px solid var(--border); border-radius: 12px; }
+    .options-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.9rem; margin-bottom: 1rem; padding: 1rem; background: var(--item-bg); border: 1px solid var(--border); border-radius: 12px; }
     .input-group { display: flex; flex-direction: column; gap: 0.35rem; }
     .input-group label { font-size: 0.82rem; font-weight: 600; color: var(--muted); }
     .input-group input, .input-group select { padding: 0.65rem 0.8rem; border: 1px solid var(--border); border-radius: 8px; font-size: 0.9rem; background: var(--card); color: var(--text); }
@@ -71,7 +71,6 @@
     .share-actions { display: flex; justify-content: center; gap: 0.6rem; flex-wrap: wrap; }
     .share-btn { padding: 0.5rem 0.9rem; border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer; border: 1px solid #10b981; background: var(--card); color: var(--text); text-decoration: none; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-    
   </style>
 </head>
 <body>
@@ -82,7 +81,7 @@
     </div>
     <header>
       <h1>Imágenes a PDF</h1>
-      <p>Convierte tus fotos (JPG, PNG, WEBP) en un solo documento PDF ordenado.</p>
+      <p>Convierte tus fotos (JPG, PNG, WEBP) en un PDF ordenado, solas o en hojas de 2 y 4.</p>
     </header>
     <div class="privacy-badge">🔒 Tus fotos nunca salen de tu equipo. Conversión 100% local.</div>
     <div class="drop-zone" id="dropZone">
@@ -95,9 +94,38 @@
     <ul class="image-list" id="imageList"></ul>
     <div id="controlsArea" style="display:none;">
       <div class="options-grid">
-        <div class="input-group"><label for="pageSize">Tamaño de página</label><select id="pageSize"><option value="a4">A4 (210 × 297 mm)</option><option value="letter">Carta (216 × 279 mm)</option><option value="fit">Ajustar a cada imagen</option></select></div>
-        <div class="input-group"><label for="orientation">Orientación</label><select id="orientation"><option value="auto">Automática</option><option value="portrait">Vertical</option><option value="landscape">Horizontal</option></select></div>
-        <div class="input-group"><label for="margin">Márgenes</label><select id="margin"><option value="0">Sin margen</option><option value="20" selected>Pequeño</option><option value="40">Grande</option></select></div>
+        <div class="input-group">
+          <label for="perPage">Imágenes por hoja</label>
+          <select id="perPage">
+            <option value="1" selected>1 por hoja</option>
+            <option value="2">2 por hoja (grilla 1×2 / 2×1)</option>
+            <option value="4">4 por hoja (grilla 2×2)</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label for="pageSize">Tamaño de página</label>
+          <select id="pageSize">
+            <option value="a4">A4 (210 × 297 mm)</option>
+            <option value="letter">Carta (216 × 279 mm)</option>
+            <option value="fit">Ajustar a cada imagen</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label for="orientation">Orientación</label>
+          <select id="orientation">
+            <option value="auto">Automática</option>
+            <option value="portrait">Vertical</option>
+            <option value="landscape">Horizontal</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label for="margin">Márgenes</label>
+          <select id="margin">
+            <option value="0">Sin margen</option>
+            <option value="20" selected>Pequeño</option>
+            <option value="40">Grande</option>
+          </select>
+        </div>
       </div>
       <div class="input-group"><label for="outputName">Nombre del PDF final:</label><input type="text" id="outputName" value="imagenes_a_pdf"></div>
       <div class="btn-row">
@@ -109,24 +137,20 @@
       <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressFill"></div></div>
       <div class="status-text" id="statusText">Preparando...</div>
     </div>
-    <div id="coffeeDelayBox" style="display:none; margin-top:1.25rem; padding:1.2rem; background:#fffbeb; border:1px solid #fde68a; border-radius:14px; text-align:center; animation: fadeIn 0.4s ease;">
-  <p style="color:#92400e; font-weight:700; font-size:0.98rem; margin-bottom:0.25rem;">
-    ☕ ¡Trabajo listo y sin ver ni un anuncio!
-  </p>
-  <p style="color:#78350f; font-size:0.84rem; margin-bottom:0.9rem;">
-    Si te ahorramos tiempo, apóyanos con un café voluntario para seguir 100% libres de publicidad:
-  </p>
-  <div style="display:flex; justify-content:center; gap:0.6rem; flex-wrap:wrap;">
-    <a href="https://mpago.la/TU-LINK-500" target="_blank" rel="noopener" style="background:#f59e0b; color:#fff; text-decoration:none; font-weight:700; font-size:0.9rem; padding:0.55rem 1.1rem; border-radius:9px;">☕ $500</a>
-    <a href="https://mpago.la/TU-LINK-1000" target="_blank" rel="noopener" style="background:#f59e0b; color:#fff; text-decoration:none; font-weight:700; font-size:0.9rem; padding:0.55rem 1.1rem; border-radius:9px;">☕ $1.000</a>
-    <a href="https://mpago.la/TU-LINK-2000" target="_blank" rel="noopener" style="background:#f59e0b; color:#fff; text-decoration:none; font-weight:700; font-size:0.9rem; padding:0.55rem 1.1rem; border-radius:9px;">☕ $2.000</a>
-  </div>
-</div>
     <div class="share-box" id="shareBox">
       <p>¿Te sirvió la herramienta? Compártela:</p>
       <div class="share-actions">
         <button type="button" class="share-btn" id="copyLinkBtn">Copiar enlace</button>
         <a href="#" target="_blank" rel="noopener" class="share-btn" id="whatsappShareBtn">Compartir por WhatsApp</a>
+      </div>
+    </div>
+    <div id="coffeeDelayBox" style="display:none; margin-top:1.25rem; padding:1.2rem; background:#fffbeb; border:1px solid #fde68a; border-radius:14px; text-align:center; animation: fadeIn 0.4s ease;">
+      <p style="color:#92400e; font-weight:700; font-size:0.98rem; margin-bottom:0.25rem;">☕ ¡Trabajo listo y sin ver ni un anuncio!</p>
+      <p style="color:#78350f; font-size:0.84rem; margin-bottom:0.9rem;">Si te ahorramos tiempo, apóyanos con un café voluntario para seguir 100% libres de publicidad:</p>
+      <div style="display:flex; justify-content:center; gap:0.6rem; flex-wrap:wrap;">
+        <a href="https://mpago.la/TU-LINK-500" target="_blank" rel="noopener" style="background:#f59e0b; color:#fff; text-decoration:none; font-weight:700; font-size:0.9rem; padding:0.55rem 1.1rem; border-radius:9px;">☕ $500</a>
+        <a href="https://mpago.la/TU-LINK-1000" target="_blank" rel="noopener" style="background:#f59e0b; color:#fff; text-decoration:none; font-weight:700; font-size:0.9rem; padding:0.55rem 1.1rem; border-radius:9px;">☕ $1.000</a>
+        <a href="https://mpago.la/TU-LINK-2000" target="_blank" rel="noopener" style="background:#f59e0b; color:#fff; text-decoration:none; font-weight:700; font-size:0.9rem; padding:0.55rem 1.1rem; border-radius:9px;">☕ $2.000</a>
       </div>
     </div>
   </div>
@@ -139,13 +163,34 @@
 
     const dropZone = document.getElementById('dropZone'), fileInput = document.getElementById('fileInput'), imageListEl = document.getElementById('imageList');
     const summaryBar = document.getElementById('summaryBar'), dragHint = document.getElementById('dragHint'), fileCountText = document.getElementById('fileCountText'), totalSizeText = document.getElementById('totalSizeText');
-    const controlsArea = document.getElementById('controlsArea'), pageSizeSelect = document.getElementById('pageSize'), orientationSelect = document.getElementById('orientation'), marginSelect = document.getElementById('margin');
+    const controlsArea = document.getElementById('controlsArea'), perPageSelect = document.getElementById('perPage'), pageSizeSelect = document.getElementById('pageSize'), orientationSelect = document.getElementById('orientation'), marginSelect = document.getElementById('margin');
     const outputNameInput = document.getElementById('outputName'), convertBtn = document.getElementById('convertBtn'), clearBtn = document.getElementById('clearBtn');
     const statusBox = document.getElementById('statusBox'), progressFill = document.getElementById('progressFill'), statusText = document.getElementById('statusText');
     const shareBox = document.getElementById('shareBox'), copyLinkBtn = document.getElementById('copyLinkBtn'), whatsappShareBtn = document.getElementById('whatsappShareBtn');
 
-    pageSizeSelect.addEventListener('change', () => { const f = pageSizeSelect.value === 'fit'; orientationSelect.disabled = f; marginSelect.disabled = f; });
-    let imageItems = [], draggedIndex = null;
+    function syncOptionStates() {
+      const perPage = parseInt(perPageSelect.value, 10) || 1;
+      const isFit = pageSizeSelect.value === 'fit' && perPage === 1;
+      if (perPage > 1 && pageSizeSelect.value === 'fit') {
+        pageSizeSelect.value = 'a4';
+      }
+      Array.from(pageSizeSelect.options).forEach(opt => {
+        if (opt.value === 'fit') opt.disabled = perPage > 1;
+      });
+      orientationSelect.disabled = isFit;
+      marginSelect.disabled = isFit;
+    }
+    perPageSelect.addEventListener('change', syncOptionStates);
+    pageSizeSelect.addEventListener('change', syncOptionStates);
+
+    let imageItems = [], draggedIndex = null, coffeeTimer = null;
+
+    function hideCoffeeDelayBox() {
+      if (coffeeTimer) { clearTimeout(coffeeTimer); coffeeTimer = null; }
+      const coffeeBox = document.getElementById('coffeeDelayBox');
+      if (coffeeBox) coffeeBox.style.display = 'none';
+    }
+
     dropZone.addEventListener('click', () => fileInput.click());
     fileInput.addEventListener('change', e => { addFiles(e.target.files); fileInput.value = ''; });
     dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
@@ -157,6 +202,7 @@
       const inc = Array.from(list).filter(f => f.type.startsWith('image/'));
       if (!inc.length) return alert('Selecciona imágenes válidas (JPG, PNG o WEBP).');
       shareBox.style.display = 'none';
+      hideCoffeeDelayBox();
       inc.forEach(file => imageItems.push({ file, previewUrl: URL.createObjectURL(file), rotation: 0 }));
       renderList();
     }
@@ -165,8 +211,9 @@
     function removeItem(i) { URL.revokeObjectURL(imageItems[i].previewUrl); imageItems.splice(i, 1); renderList(); }
     function renderList() {
       imageListEl.innerHTML = '';
-      if (!imageItems.length) { summaryBar.style.display = 'none'; dragHint.style.display = 'none'; controlsArea.style.display = 'none'; statusBox.style.display = 'none'; shareBox.style.display = 'none'; return; }
+      if (!imageItems.length) { summaryBar.style.display = 'none'; dragHint.style.display = 'none'; controlsArea.style.display = 'none'; statusBox.style.display = 'none'; shareBox.style.display = 'none'; hideCoffeeDelayBox(); return; }
       summaryBar.style.display = 'flex'; dragHint.style.display = imageItems.length > 1 ? 'block' : 'none'; controlsArea.style.display = 'block';
+      syncOptionStates();
       let total = 0;
       imageItems.forEach((item, i) => {
         total += item.file.size;
@@ -184,6 +231,7 @@
       convertBtn.textContent = `Crear PDF con ${imageItems.length} imagen${imageItems.length>1?'es':''}`;
     }
     clearBtn.addEventListener('click', () => { imageItems.forEach(i => URL.revokeObjectURL(i.previewUrl)); imageItems = []; renderList(); });
+
     function processImage(item) {
       return new Promise((res, rej) => {
         const img = new Image();
@@ -199,42 +247,101 @@
         img.onerror = rej; img.src = item.previewUrl;
       });
     }
+
+    function getGridConfig(perPage, isLandscape) {
+      if (perPage === 2) return isLandscape ? { cols: 2, rows: 1 } : { cols: 1, rows: 2 };
+      if (perPage === 4) return { cols: 2, rows: 2 };
+      return { cols: 1, rows: 1 };
+    }
     convertBtn.addEventListener('click', async () => {
       if (!imageItems.length) return;
-      convertBtn.disabled = true; clearBtn.disabled = true; statusBox.style.display = 'block'; shareBox.style.display = 'none'; progressFill.style.width = '5%';
+      convertBtn.disabled = true; clearBtn.disabled = true; statusBox.style.display = 'block'; shareBox.style.display = 'none'; hideCoffeeDelayBox(); progressFill.style.width = '5%';
       try {
-        const pdfDoc = await PDFDocument.create(), sizeOpt = pageSizeSelect.value, orientOpt = orientationSelect.value, margin = parseInt(marginSelect.value, 10) || 0;
+        const pdfDoc = await PDFDocument.create();
+        const perPage = parseInt(perPageSelect.value, 10) || 1;
+        const sizeOpt = pageSizeSelect.value;
+        const orientOpt = orientationSelect.value;
+        const margin = parseInt(marginSelect.value, 10) || 0;
+        const gap = perPage > 1 ? Math.max(8, Math.round(margin * 0.6)) : 0;
         const sizes = { a4: [595.28, 841.89], letter: [612, 792] };
+
+        const embeddedList = [];
         for (let i = 0; i < imageItems.length; i++) {
           const item = imageItems[i];
           statusText.textContent = `Procesando (${i+1}/${imageItems.length}): ${item.file.name}...`;
           const { bytes, width: w, height: h } = await processImage(item);
           const img = await pdfDoc.embedJpg(bytes);
-          if (sizeOpt === 'fit') {
-            pdfDoc.addPage([w, h]).drawImage(img, { x: 0, y: 0, width: w, height: h });
-          } else {
-            let [pW, pH] = sizes[sizeOpt];
-            const land = orientOpt === 'landscape' || (orientOpt === 'auto' && w > h);
-            [pW, pH] = land ? [Math.max(pW, pH), Math.min(pW, pH)] : [Math.min(pW, pH), Math.max(pW, pH)];
-            const scale = Math.min(Math.max(1, pW - margin * 2) / w, Math.max(1, pH - margin * 2) / h);
-            pdfDoc.addPage([pW, pH]).drawImage(img, { x: (pW - w * scale) / 2, y: (pH - h * scale) / 2, width: w * scale, height: h * scale });
-          }
-          progressFill.style.width = `${Math.round(((i+1)/imageItems.length)*90)}%`;
+          embeddedList.push({ img, w, h });
+          progressFill.style.width = `${Math.round(((i+1)/imageItems.length)*70)}%`;
         }
+
+        if (perPage === 1 && sizeOpt === 'fit') {
+          embeddedList.forEach(({ img, w, h }) => {
+            pdfDoc.addPage([w, h]).drawImage(img, { x: 0, y: 0, width: w, height: h });
+          });
+        } else {
+          const totalPages = Math.ceil(embeddedList.length / perPage);
+          for (let p = 0; p < totalPages; p++) {
+            const chunk = embeddedList.slice(p * perPage, (p + 1) * perPage);
+            let [pW, pH] = sizes[sizeOpt] || sizes.a4;
+
+            let isLandscape;
+            if (orientOpt === 'landscape') {
+              isLandscape = true;
+            } else if (orientOpt === 'portrait') {
+              isLandscape = false;
+            } else if (perPage === 2) {
+              // Para 2 por hoja en automático, horizontal suele aprovechar mejor el espacio si las fotos son verticales
+              const avgRatio = chunk.reduce((acc, item) => acc + item.w / item.h, 0) / chunk.length;
+              isLandscape = avgRatio < 1.1;
+            } else {
+              const first = chunk[0];
+              isLandscape = first.w > first.h;
+            }
+
+            [pW, pH] = isLandscape ? [Math.max(pW, pH), Math.min(pW, pH)] : [Math.min(pW, pH), Math.max(pW, pH)];
+            const page = pdfDoc.addPage([pW, pH]);
+
+            const { cols, rows } = getGridConfig(perPage, isLandscape);
+            const availW = Math.max(1, pW - margin * 2 - gap * (cols - 1));
+            const availH = Math.max(1, pH - margin * 2 - gap * (rows - 1));
+            const cellW = availW / cols;
+            const cellH = availH / rows;
+
+            chunk.forEach(({ img, w, h }, idx) => {
+              const col = idx % cols;
+              const row = Math.floor(idx / cols);
+              const cellX = margin + col * (cellW + gap);
+              // En pdf-lib y=0 está abajo; row=0 va arriba
+              const cellY = pH - margin - (row + 1) * cellH - row * gap;
+
+              const scale = Math.min(cellW / w, cellH / h);
+              const drawW = w * scale;
+              const drawH = h * scale;
+              const drawX = cellX + (cellW - drawW) / 2;
+              const drawY = cellY + (cellH - drawH) / 2;
+
+              page.drawImage(img, { x: drawX, y: drawY, width: drawW, height: drawH });
+            });
+
+            progressFill.style.width = `${70 + Math.round(((p + 1) / totalPages) * 25)}%`;
+          }
+        }
+
         const bytes = await pdfDoc.save();
         let name = outputNameInput.value.trim() || 'imagenes_a_pdf';
         if (!name.toLowerCase().endsWith('.pdf')) name += '.pdf';
         const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
         const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); document.body.removeChild(a);
         setTimeout(() => URL.revokeObjectURL(url), 10000);
-        progressFill.style.width = '100%'; statusText.textContent = `¡Listo! Se descargó "${name}".`;
-        setTimeout(() => {
-  const coffeeBox = document.getElementById('coffeeDelayBox');
-  if (coffeeBox) coffeeBox.style.display = 'block';
-}, 2000);
-        
+        progressFill.style.width = '100%';
+        statusText.textContent = `¡Listo! Se descargó "${name}" (${perPage} por hoja).`;
         whatsappShareBtn.href = `https://wa.me/?text=${encodeURIComponent('Mira esta herramienta para pasar imágenes a PDF gratis y 100% privada: ' + window.location.href)}`;
         shareBox.style.display = 'block';
+        coffeeTimer = setTimeout(() => {
+          const coffeeBox = document.getElementById('coffeeDelayBox');
+          if (coffeeBox) coffeeBox.style.display = 'block';
+        }, 2000);
       } catch (e) { console.error(e); statusText.textContent = 'Error al convertir las imágenes.'; } finally { convertBtn.disabled = false; clearBtn.disabled = false; }
     });
     copyLinkBtn.addEventListener('click', async () => { await navigator.clipboard.writeText(window.location.href); copyLinkBtn.textContent = '¡Copiado!'; setTimeout(() => copyLinkBtn.textContent = 'Copiar enlace', 2000); });
