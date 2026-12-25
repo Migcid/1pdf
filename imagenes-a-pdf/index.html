@@ -84,6 +84,43 @@
       .item-top { flex-wrap: wrap; }
       .item-actions { width: 100%; justify-content: flex-end; }
       .caption-row { padding-left: 0; flex-direction: column; align-items: stretch; }
+      .page-titles-box {
+  display: none;
+  margin-bottom: 1.25rem;
+  padding: 1rem;
+  background: var(--item-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.page-titles-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.75rem;
+}
+.page-titles-header h3 { font-size: 0.92rem; }
+.page-titles-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.6rem;
+}
+.page-title-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.page-title-field label { font-size: 0.76rem; color: var(--muted); font-weight: 600; }
+.page-title-field input {
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 0.85rem;
+  background: var(--card);
+  color: var(--text);
+}
+
       .drag-handle { display: none; }
     }
   </style>
@@ -320,6 +357,12 @@
       if (!imageItems.length) return;
       convertBtn.disabled = true; clearBtn.disabled = true;
       statusBox.style.display = 'block';
+      const keepDefaultNames = confirm(
+  'Las fotos tendrán un nombre por defecto (el nombre del archivo). Si deseas cambiar el nombre de cada imagen, presiona Cancelar para revisarlas una por una.'
+);
+if (!keepDefaultNames) {
+  alert('Puedes editar el campo "Nombre en PDF:" en cada tarjeta antes de generar el documento.');
+}
       resetGeneratedPdf();
       progressFill.style.width = '5%';
       try {
