@@ -191,6 +191,10 @@
 
         progressFill.style.width = '100%';
         statusText.textContent = `¡Listo! Se crearon ${partNum} parte(s) en el ZIP.`;
+        setTimeout(() => {
+  const coffeeBox = document.getElementById('coffeeDelayBox');
+  if (coffeeBox) coffeeBox.style.display = 'block';
+}, 2000);
       } catch (err) {
         console.error(err);
         statusText.textContent = 'Error al dividir el PDF. Verifica que no esté dañado o protegido.';
