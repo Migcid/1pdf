@@ -214,6 +214,11 @@
         const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); document.body.removeChild(a);
         setTimeout(() => URL.revokeObjectURL(url), 10000);
         progressFill.style.width = '100%'; statusText.textContent = `¡Listo! Se descargó "${name}".`;
+        setTimeout(() => {
+  const coffeeBox = document.getElementById('coffeeDelayBox');
+  if (coffeeBox) coffeeBox.style.display = 'block';
+}, 2000);
+        
         whatsappShareBtn.href = `https://wa.me/?text=${encodeURIComponent('Mira esta herramienta para unir PDFs gratis y 100% privada: ' + window.location.href)}`;
         shareBox.style.display = 'block';
       } catch (e) { console.error(e); statusText.textContent = 'Error al unir los PDFs.'; } finally { mergeBtn.disabled = false; clearBtn.disabled = false; }
