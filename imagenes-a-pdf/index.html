@@ -182,9 +182,15 @@
     <div class="download-box" id="downloadBox">
       <button type="button" class="btn-download" id="downloadPdfBtn">⬇️ Descargar PDF</button>
     </div>
-    <div class="share-box" id="shareBox">
-    ...
-    </div>
+        <div class="share-box" id="shareBox">
+      <p>¿Te sirvió la herramienta? Compártela:</p>
+      <div class="share-actions">
+        <button type="button" class="share-btn" id="copyLinkBtn">Copiar enlace</button>
+        <a href="#" target="_blank" rel="noopener" class="share-btn" id="whatsappShareBtn">Compartir por WhatsApp</a>
+      </div>
+        </div>
+    
+    
 
     <div class="download-box" id="downloadBox">
       <button type="button" class="btn-download" id="downloadPdfBtn">⬇️ Descargar PDF</button>
@@ -560,7 +566,7 @@
       coffeeTimer = setTimeout(() => {
         const coffeeBox = document.getElementById('coffeeDelayBox');
         if (coffeeBox) coffeeBox.style.display = 'block';
-      }, 2000);
+      }, 500);
     });
 
     copyLinkBtn.addEventListener('click', async () => { await navigator.clipboard.writeText(window.location.href); copyLinkBtn.textContent = '¡Copiado!'; setTimeout(() => copyLinkBtn.textContent = 'Copiar enlace', 2000); });
