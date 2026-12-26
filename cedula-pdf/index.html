@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fotocopia Cédula a PDF - 100% Privado y Local</title>
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <style>
+    :root {
+      --primary: #2563eb; --primary-hover: #1d4ed8; --success: #16a34a; --success-hover: #15803d;
+      --bg: #f8fafc; --card: #ffffff; --item-bg: #f8fafc; --drop-bg: #f1f5f9;
+      --text: #0f172a; --muted: #64748b; --border: #e2e8f0;
+      --badge-bg: #eff6ff; --badge-text: #1e40af; --badge-border: #bfdbfe;
+      --success-bg: #ecfdf5; --success-border: #a7f3d0; --success-text: #065f46;
+    }
+    [data-theme="dark"] {
+      --primary: #3b82f6; --primary-hover: #60a5fa; --success: #22c55e; --success-hover: #16a34a;
+      --bg: #0f172a; --card: #1e293b; --item-bg: #0f172a; --drop-bg: #172033;
+      --text: #f8fafc; --muted: #94a3b8; --border: #334155;
+      --badge-bg: #1e3a8a; --badge-text: #dbeafe; --badge-border: #2563eb;
+      --success-bg: #064e3b; --success-border: #059669; --success-text: #d1fae5;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    body { background: var(--bg); color: var(--text); display: flex; justify-content: center; padding: 2rem 1rem; min-height: 100vh; }
+    .container { width: 100%; max-width: 720px; background: var(--card); border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); padding: 2rem; border: 1px solid var(--border); height: fit-content; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+    .back-link { color: var(--primary); text-decoration: none; font-size: 0.88rem; font-weight: 600; }
+    .theme-btn { background: var(--item-bg); border: 1px solid var(--border); color: var(--text); padding: 0.35rem 0.75rem; border-radius: 999px; font-size: 0.8rem; cursor: pointer; }
+    header { text-align: center; margin-bottom: 1.25rem; }
+    header h1 { font-size: 1.6rem; margin-bottom: 0.35rem; }
+    header p { color: var(--muted); font-size: 0.92rem; }
+    .privacy-badge { display: flex; align-items: center; justify-content: center; background: var(--badge-bg); color: var(--badge-text); border: 1px solid var(--badge-border); border-radius: 999px; padding: 0.45rem 1rem; font-size: 0.82rem; margin: 0 auto 1.4rem auto; width: fit-content; }
+    .slots-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin-bottom: 1.25rem; }
+    .slot-card { background: var(--item-bg); border: 2px dashed var(--border); border-radius: 12px; padding: 1rem; text-align: center; }
+    .slot-card.has-img { border-style: solid; border-color: var(--primary); }
+    .slot-title { font-weight: 700; font-size: 0.95rem; margin-bottom: 0.5rem; }
+    .slot-preview { width: 100%; height: 150px; border-radius: 8px; background: var(--drop-bg); display: flex; align-items: center; justify-content: center; overflow: hidden; margin-bottom: 0.75rem; color: var(--muted); font-size: 0.85rem; }
+    .slot-preview img { max-width: 100%; max-height: 100%; object-fit: contain; transition: transform 0.2s; }
+    .slot-actions { display: flex; gap: 0.45rem; justify-content: center; flex-wrap: wrap; }
+    .btn-sm { padding: 0.48rem 0.72rem; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 0.82rem; font-weight: 600; cursor: pointer; }
+    .btn-sm.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .options-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.85rem; margin-bottom: 1rem; }
+    .input-group { display: flex; flex-direction: column; gap: 0.35rem; }
+    .input-group label { font-size: 0.82rem; font-weight: 600; color: var(--muted); }
+    .input-group input, .input-group select { padding: 0.65rem 0.8rem; border: 1px solid var(--border); border-radius: 8px; font-size: 0.9rem; background: var(--item-bg); color: var(--text); }
+    .btn-primary { width: 100%; padding: 0.9rem; border-radius: 10px; border: none; background: var(--primary); color: #fff; font-weight: 700; font-size: 0.96rem; cursor: pointer; }
+    .btn-primary:disabled { background: #94a3b8; cursor: not-allowed; }
+    .download-box { display: none; margin-top: 1.15rem; }
+    .btn-download { width: 100%; padding: 0.9rem; border-radius: 10px; border: none; background: var(--success); color: #fff; font-weight: 700; font-size: 0.98rem; cursor: pointer; }
+    .status-text { margin-top: 0.75rem; text-align: center; font-size: 0.88rem; color: var(--muted); }
+    .share-box { display: none; margin-top: 1.15rem; padding: 1rem; background: var(--success-bg); border: 1px solid var(--success-border); border-radius: 12px; text-align: center; }
+    .share-box p { color: var(--success-text); font-size: 0.9rem; font-weight: 600; margin-bottom: 0.65rem; }
+    .share-actions { display: flex; justify-content: center; gap: 0.6rem; flex-wrap: wrap; }
+    .share-btn { padding: 0.5rem 0.9rem; border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer; border: 1px solid #10b981; background: var(--card); color: var(--text); text-decoration: none; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    input[type="file"] { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <a href="../" class="back-link">← Volver al inicio</a>
+      <button type="button" class="theme-btn" id="themeToggle">🌙 Modo oscuro</button>
+    </div>
+    <header>
+      <h1>Fotocopia de Cédula a PDF</h1>
+      <p>Frente y reverso en la mitad superior de la hoja, listos para imprimir o enviar.</p>
+    </header>
+    <div class="privacy-badge">🔒 Todo se procesa en tu equipo. Nunca subas cédulas a la nube.</div>
+
+    <div class="slots-grid">
+      <div class="slot-card" id="frontCard">
+        <div class="slot-title">Frente de cédula</div>
+        <div class="slot-preview" id="frontPreview">Sin imagen</div>
+        <div class="slot-actions">
+          <button type="button" class="btn-sm primary" onclick="frontCameraInput.click()">📷 Tomar foto</button>
+          <button type="button" class="btn-sm" onclick="frontGalleryInput.click()">🖼️ Galería</button>
+          <button type="button" class="btn-sm" onclick="rotateSlot('front')">↻ 90°</button>
+          <button type="button" class="btn-sm" onclick="clearSlot('front')">🗑️ Limpiar</button>
+        </div>
+        <input type="file" id="frontCameraInput" accept="image/jpeg,image/png,image/webp" capture="environment">
+        <input type="file" id="frontGalleryInput" accept="image/jpeg,image/png,image/webp">
+      </div>
+      <div class="slot-card" id="backCard">
+        <div class="slot-title">Reverso de cédula</div>
+        <div class="slot-preview" id="backPreview">Sin imagen</div>
+        <div class="slot-actions">
+          <button type="button" class="btn-sm primary" onclick="backCameraInput.click()">📷 Tomar foto</button>
+          <button type="button" class="btn-sm" onclick="backGalleryInput.click()">🖼️ Galería</button>
+          <button type="button" class="btn-sm" onclick="rotateSlot('back')">↻ 90°</button>
+          <button type="button" class="btn-sm" onclick="clearSlot('back')">🗑️ Limpiar</button>
+        </div>
+        <input type="file" id="backCameraInput" accept="image/jpeg,image/png,image/webp" capture="environment">
+        <input type="file" id="backGalleryInput" accept="image/jpeg,image/png,image/webp">
+      </div>
+    </div>
+
+    <div class="options-grid">
+      <div class="input-group">
+        <label for="paperSize">Tamaño de hoja</label>
+        <select id="paperSize">
+          <option value="letter" selected>Carta (216 × 279 mm)</option>
+          <option value="a4">A4 (210 × 297 mm)</option>
+        </select>
+      </div>
+      <div class="input-group">
+        <label for="layoutMode">Disposición en mitad superior</label>
+        <select id="layoutMode">
+          <option value="side" selected>Lado a lado (frente | reverso)</option>
+          <option value="stack">Apilados arriba (frente sobre reverso)</option>
+        </select>
+      </div>
+      <div class="input-group">
+        <label for="fileName">Nombre del PDF</label>
+        <input type="text" id="fileName" value="fotocopia_cedula">
+      </div>
+    </div>
+
+    <div class="options-grid">
+      <div class="input-group">
+        <label for="filterMode">Tono de fotocopia</label>
+        <select id="filterMode">
+          <option value="normal" selected>Normal</option>
+          <option value="brighten">Aclarar fondo</option>
+          <option value="reinforce">Reafirmar texto y contraste</option>
+        </select>
+      </div>
+      <div class="input-group" style="justify-content: flex-end;">
+        <label style="display:flex; align-items:center; gap:0.45rem; cursor:pointer; padding-top:0.4rem;">
+          <input type="checkbox" id="mirrorToggle">
+          Invertir espejo horizontal
+        </label>
+      </div>
+    </div>
+
+    <button type="button" class="btn-primary" id="generateBtn" disabled>Sube frente y reverso para generar</button>
+    <div class="status-text" id="statusText"></div>
+
+    <div id="coffeeDelayBox" style="display:none; margin-top:1.15rem; padding:1.2rem; background:#fffbeb; border:1px solid #fde68a; border-radius:14px; text-align:center; animation: fadeIn 0.2s ease;">
+      <p style="color:#92400e; font-weight:700; font-size:0.98rem; margin-bottom:0.25rem;">☕ ¡PDF descargado y sin ver ni un anuncio!</p>
+      <p style="color:#78350f; font-size:0.84rem; margin-bottom:0.9rem;">Si te ahorramos tiempo, apóyanos con un café voluntario:</p>
+      <div style="display:flex; justify-content:center; gap:0.6rem; flex-wrap:wrap;">
+        <a href="https://mpago.la/TU-LINK-500" target="_blank" rel="noopener" style="background:#f59e0b; color:#fff; text-decoration:none; font-weight:700; font-size:0.9rem; padding:0.55rem 1.1rem; border-radius:9px;">☕ $500</a>
+        <a href="https://mpago.la/TU-LINK-1000" target="_blank" rel="noopener" style="background:#f59e0b; color:#fff; text-decoration:none; font-weight:700; font-size:0.9rem; padding:0.55rem 1.1rem; border-radius:9px;">☕ $1.000</a>
+        <a href="https://mpago.la/TU-LINK-2000" target="_blank" rel="noopener" style="background:#f59e0b; color:#fff; text-decoration:none; font-weight:700; font-size:0.9rem; padding:0.55rem 1.1rem; border-radius:9px;">☕ $2.000</a>
+      </div>
+    </div>
+
+    <div class="download-box" id="downloadBox">
+      <button type="button" class="btn-download" id="downloadBtn">⬇️ Descargar PDF</button>
+    </div>
+
+    <div class="share-box" id="shareBox">
+      <p>¿Te sirvió la herramienta? Compártela:</p>
+      <div class="share-actions">
+        <button type="button" class="share-btn" id="copyLinkBtn">Copiar enlace</button>
+        <a href="#" target="_blank" rel="noopener" class="share-btn" id="whatsappShareBtn">Compartir por WhatsApp</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const { PDFDocument, rgb } = PDFLib;
+    const themeToggle = document.getElementById('themeToggle');
+    function applyTheme(t) { document.documentElement.setAttribute('data-theme', t); themeToggle.textContent = t === 'dark' ? '☀️ Modo claro' : '🌙 Modo oscuro'; }
+    applyTheme(localStorage.getItem('pdf_theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+    themeToggle.addEventListener('click', () => { const n = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'; localStorage.setItem('pdf_theme', n); applyTheme(n); });
+
+    const slots = { front: { url: null, rot: 0 }, back: { url: null, rot: 0 } };
+    const frontCameraInput = document.getElementById('frontCameraInput'), frontGalleryInput = document.getElementById('frontGalleryInput');
+    const backCameraInput = document.getElementById('backCameraInput'), backGalleryInput = document.getElementById('backGalleryInput');
+    const filterModeSelect = document.getElementById('filterMode'), mirrorToggle = document.getElementById('mirrorToggle');
+    const generateBtn = document.getElementById('generateBtn'), downloadBox = document.getElementById('downloadBox'), downloadBtn = document.getElementById('downloadBtn');
+    const statusText = document.getElementById('statusText'), shareBox = document.getElementById('shareBox');
+    const copyLinkBtn = document.getElementById('copyLinkBtn'), whatsappShareBtn = document.getElementById('whatsappShareBtn');
+    let pdfResult = null, coffeeTimer = null;
+
+    function getToneFilter() {
+      const mode = filterModeSelect.value;
+      if (mode === 'brighten') return 'grayscale(100%) brightness(122%) contrast(108%)';
+      if (mode === 'reinforce') return 'grayscale(100%) contrast(145%) brightness(105%)';
+      return 'none';
+    }
+
+    function syncPreviewFilters() {
+      const cssFilter = getToneFilter();
+      const scaleX = mirrorToggle.checked ? -1 : 1;
+      ['front', 'back'].forEach(side => {
+        const img = document.querySelector(`#${side}Preview img`);
+        if (img) {
+          img.style.filter = cssFilter;
+          img.style.transform = `rotate(${slots[side].rot}deg) scaleX(${scaleX})`;
+        }
+      });
+    }
+
+    function bindSlot(side, inputEl) {
+      inputEl.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        if (slots[side].url) URL.revokeObjectURL(slots[side].url);
+        slots[side] = { url: URL.createObjectURL(file), rot: 0 };
+        renderSlot(side);
+        resetDownload();
+        inputEl.value = '';
+      });
+    }
+    bindSlot('front', frontCameraInput);
+    bindSlot('front', frontGalleryInput);
+    bindSlot('back', backCameraInput);
+    bindSlot('back', backGalleryInput);
+
+    function rotateSlot(side) {
+      if (!slots[side].url) return;
+      slots[side].rot = (slots[side].rot + 90) % 360;
+      renderSlot(side);
+      resetDownload();
+    }
+
+    function clearSlot(side) {
+      if (slots[side].url) URL.revokeObjectURL(slots[side].url);
+      slots[side] = { url: null, rot: 0 };
+      document.getElementById(side + 'CameraInput').value = '';
+      document.getElementById(side + 'GalleryInput').value = '';
+      renderSlot(side);
+      resetDownload();
+      statusText.textContent = '';
+    }
+
+    function renderSlot(side) {
+      const card = document.getElementById(side + 'Card');
+      const prev = document.getElementById(side + 'Preview');
+      if (!slots[side].url) {
+        card.classList.remove('has-img');
+        prev.innerHTML = 'Sin imagen';
+      } else {
+        card.classList.add('has-img');
+        prev.innerHTML = `<img src="${slots[side].url}" style="transform:rotate(${slots[side].rot}deg)">`;
+        syncPreviewFilters();
+      }
+      const ready = Boolean(slots.front.url && slots.back.url);
+      generateBtn.disabled = !ready;
+      generateBtn.textContent = ready ? 'Generar fotocopia en PDF' : 'Sube frente y reverso para generar';
+    }
+
+    filterModeSelect.addEventListener('change', () => { syncPreviewFilters(); resetDownload(); });
+    mirrorToggle.addEventListener('change', () => { syncPreviewFilters(); resetDownload(); });
+
+    function resetDownload() {
+      if (coffeeTimer) { clearTimeout(coffeeTimer); coffeeTimer = null; }
+      document.getElementById('coffeeDelayBox').style.display = 'none';
+      if (pdfResult) URL.revokeObjectURL(pdfResult.url);
+      pdfResult = null;
+      downloadBox.style.display = 'none';
+      shareBox.style.display = 'none';
+    }
+
+    function bakeImage(slot) {
+      return new Promise((res, rej) => {
+        const img = new Image();
+        img.onload = () => {
+          const rot = slot.rot % 360;
+          const c = document.createElement('canvas');
+          c.width = (rot === 90 || rot === 270) ? img.naturalHeight : img.naturalWidth;
+          c.height = (rot === 90 || rot === 270) ? img.naturalWidth : img.naturalHeight;
+          const ctx = c.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, c.width, c.height);
+          ctx.filter = getToneFilter();
+          ctx.translate(c.width / 2, c.height / 2);
+          ctx.rotate((rot * Math.PI) / 180);
+          if (mirrorToggle.checked) ctx.scale(-1, 1);
+          ctx.drawImage(img, -img.naturalWidth / 2, -img.naturalHeight / 2);
+          c.toBlob(async b => b ? res({ bytes: await b.arrayBuffer(), w: c.width, h: c.height }) : rej(), 'image/jpeg', 0.92);
+        };
+        img.onerror = rej;
+        img.src = slot.url;
+      });
+    }
+
+    generateBtn.addEventListener('click', async () => {
+      if (!slots.front.url || !slots.back.url) return;
+      generateBtn.disabled = true;
+      resetDownload();
+      statusText.textContent = 'Armando hoja...';
+      try {
+        const pdfDoc = await PDFDocument.create();
+        const sizes = { letter: [612, 792], a4: [595.28, 841.89] };
+        const [pW, pH] = sizes[document.getElementById('paperSize').value] || sizes.letter;
+        const page = pdfDoc.addPage([pW, pH]);
+
+        const marginX = 28;
+        const marginTop = 28;
+        const halfTopY = pH / 2;
+        const topAreaH = halfTopY - marginTop;
+
+        page.drawLine({ start: { x: marginX, y: halfTopY }, end: { x: pW - marginX, y: halfTopY }, thickness: 0.6, color: rgb(0.75, 0.78, 0.84), dashArray: [4, 4] });
+
+        const fData = await bakeImage(slots.front);
+        const bData = await bakeImage(slots.back);
+        const fImg = await pdfDoc.embedJpg(fData.bytes);
+        const bImg = await pdfDoc.embedJpg(bData.bytes);
+
+        const mode = document.getElementById('layoutMode').value;
+        const gap = 14;
+
+        function drawFit(img, w, h, boxX, boxY, boxW, boxH) {
+          const scale = Math.min(boxW / w, boxH / h);
+          const dw = w * scale, dh = h * scale;
+          page.drawImage(img, { x: boxX + (boxW - dw) / 2, y: boxY + (boxH - dh) / 2, width: dw, height: dh });
+        }
+
+        if (mode === 'side') {
+          const cellW = (pW - marginX * 2 - gap) / 2;
+          drawFit(fImg, fData.w, fData.h, marginX, halfTopY + 6, cellW, topAreaH - 12);
+          drawFit(bImg, bData.w, bData.h, marginX + cellW + gap, halfTopY + 6, cellW, topAreaH - 12);
+        } else {
+          const cellH = (topAreaH - gap) / 2;
+          drawFit(fImg, fData.w, fData.h, marginX, halfTopY + cellH + gap, pW - marginX * 2, cellH);
+          drawFit(bImg, bData.w, bData.h, marginX, halfTopY, pW - marginX * 2, cellH);
+        }
+
+        const bytes = await pdfDoc.save();
+        let name = (document.getElementById('fileName').value || 'fotocopia_cedula').trim();
+        if (!name.toLowerCase().endsWith('.pdf')) name += '.pdf';
+        pdfResult = { url: URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' })), name };
+
+        downloadBox.style.display = 'block';
+        whatsappShareBtn.href = `https://wa.me/?text=${encodeURIComponent('Mira esta herramienta para sacar fotocopia de cédula en PDF: ' + window.location.href)}`;
+        statusText.textContent = 'Listo. Pulsa "Descargar PDF".';
+      } catch (err) {
+        console.error(err);
+        statusText.textContent = 'Error al generar el PDF.';
+      } finally {
+        generateBtn.disabled = false;
+      }
+    });
+
+    downloadBtn.addEventListener('click', () => {
+      if (!pdfResult) return;
+      const a = document.createElement('a');
+      a.href = pdfResult.url;
+      a.download = pdfResult.name;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      shareBox.style.display = 'block';
+      coffeeTimer = setTimeout(() => {
+        document.getElementById('coffeeDelayBox').style.display = 'block';
+      }, 500);
+    });
+    copyLinkBtn.addEventListener('click', async () => {
+      await navigator.clipboard.writeText(window.location.href);
+      copyLinkBtn.textContent = '¡Copiado!';
+      setTimeout(() => copyLinkBtn.textContent = 'Copiar enlace', 2000);
+    });
+  </script>
+</body>
+</html>
