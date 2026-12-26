@@ -54,6 +54,46 @@
     .share-btn { padding: 0.5rem 0.9rem; border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer; border: 1px solid #10b981; background: var(--card); color: var(--text); text-decoration: none; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
     input[type="file"] { display: none; }
+        .crop-modal {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78);
+      display: none; align-items: center; justify-content: center;
+      padding: 1rem; z-index: 9999;
+    }
+    .crop-modal.open { display: flex; }
+    .crop-dialog {
+      width: 100%; max-width: 560px; background: var(--card); color: var(--text);
+      border: 1px solid var(--border); border-radius: 16px; padding: 1.25rem;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+    }
+    .crop-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.75rem; }
+    .crop-stage {
+      position: relative; width: 100%; height: 320px; background: #0b1120;
+      border-radius: 12px; overflow: hidden; touch-action: none; user-select: none;
+    }
+    .crop-stage img {
+      position: absolute; max-width: 100%; max-height: 100%;
+      left: 50%; top: 50%; transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+    .crop-rect {
+      position: absolute; border: 2px solid #38bdf8;
+      box-shadow: 0 0 0 9999px rgba(2, 6, 23, 0.55);
+      cursor: move;
+    }
+    .crop-handle {
+      position: absolute; width: 18px; height: 18px; background: #38bdf8;
+      border: 2px solid #ffffff; border-radius: 50%;
+      transform: translate(-50%, -50%); touch-action: none;
+    }
+    .crop-handle[data-corner="nw"] { left: 0; top: 0; cursor: nwse-resize; }
+    .crop-handle[data-corner="ne"] { left: 100%; top: 0; cursor: nesw-resize; }
+    .crop-handle[data-corner="sw"] { left: 0; top: 100%; cursor: nesw-resize; }
+    .crop-handle[data-corner="se"] { left: 100%; top: 100%; cursor: nwse-resize; }
+    .crop-actions {
+      display: flex; gap: 0.5rem; justify-content: flex-end; flex-wrap: wrap;
+      margin-top: 1rem;
+    }
+
   </style>
 </head>
 <body>
@@ -354,6 +394,223 @@
       copyLinkBtn.textContent = '¡Copiado!';
       setTimeout(() => copyLinkBtn.textContent = 'Copiar enlace', 2000);
     });
+        // --- Recorte asistido (4 esquinas + auto-encuadrar) ---
+    slots.front.crop = null;
+    slots.back.crop = null;
+
+    const cropModal = document.getElementById('cropModal');
+    const cropModalTitle = document.getElementById('cropModalTitle');
+    const cropStage = document.getElementById('cropStage');
+    const cropStageImg = document.getElementById('cropStageImg');
+    const cropRect = document.getElementById('cropRect');
+    const cropAutoBtn = document.getElementById('cropAutoBtn');
+    const cropResetBtn = document.getElementById('cropResetBtn');
+    const cropCancelBtn = document.getElementById('cropCancelBtn');
+    const cropApplyBtn = document.getElementById('cropApplyBtn');
+
+    let activeCropSide = null;
+    let imgBounds = { left: 0, top: 0, width: 1, height: 1 };
+    let draftCrop = { x: 0, y: 0, w: 1, h: 1 };
+    let dragState = null;
+
+    function computeImageBounds() {
+      const stageRect = cropStage.getBoundingClientRect();
+      const natW = cropStageImg.naturalWidth || 1;
+      const natH = cropStageImg.naturalHeight || 1;
+      const scale = Math.min(stageRect.width / natW, stageRect.height / natH);
+      const width = natW * scale;
+      const height = natH * scale;
+      const left = (stageRect.width - width) / 2;
+      const top = (stageRect.height - height) / 2;
+      imgBounds = { left, top, width, height };
+      cropStageImg.style.left = `${left}px`;
+      cropStageImg.style.top = `${top}px`;
+      cropStageImg.style.width = `${width}px`;
+      cropStageImg.style.height = `${height}px`;
+      cropStageImg.style.transform = 'none';
+    }
+
+    function renderCropRect() {
+      cropRect.style.left = `${imgBounds.left + draftCrop.x * imgBounds.width}px`;
+      cropRect.style.top = `${imgBounds.top + draftCrop.y * imgBounds.height}px`;
+      cropRect.style.width = `${draftCrop.w * imgBounds.width}px`;
+      cropRect.style.height = `${draftCrop.h * imgBounds.height}px`;
+    }
+
+    function autoDetectCardCrop(img) {
+      const maxDim = 480;
+      const scale = Math.min(1, maxDim / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(img.naturalWidth * scale));
+      c.height = Math.max(1, Math.round(img.naturalHeight * scale));
+      const ctx = c.getContext('2d');
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+
+      const { data, width, height } = ctx.getImageData(0, 0, c.width, c.height);
+      const lum = (x, y) => {
+        const i = (y * width + x) * 4;
+        return 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+      };
+      const bg = (lum(2, 2) + lum(width - 3, 2) + lum(2, height - 3) + lum(width - 3, height - 3)) / 4;
+      let minX = width, maxX = 0, minY = height, maxY = 0, hits = 0;
+      for (let y = 0; y < height; y += 2) {
+        for (let x = 0; x < width; x += 2) {
+          if (Math.abs(lum(x, y) - bg) > 28) {
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+            hits++;
+          }
+        }
+      }
+      if (hits < (width * height) * 0.04 || maxX <= minX || maxY <= minY) return null;
+      const padX = (maxX - minX) * 0.03;
+      const padY = (maxY - minY) * 0.03;
+      return {
+        x: Math.max(0, (minX - padX) / width),
+        y: Math.max(0, (minY - padY) / height),
+        w: Math.min(1, (maxX - minX + padX * 2) / width),
+        h: Math.min(1, (maxY - minY + padY * 2) / height)
+      };
+    }
+
+    function openCropModal(side) {
+      if (!slots[side].url) return;
+      activeCropSide = side;
+      cropModalTitle.textContent = side === 'front' ? 'Recortar frente de cédula' : 'Recortar reverso de cédula';
+      cropStageImg.onload = () => {
+        computeImageBounds();
+        draftCrop = { ...(slots[side].crop || { x: 0.05, y: 0.1, w: 0.9, h: 0.8 }) };
+        renderCropRect();
+      };
+      cropStageImg.src = slots[side].url;
+      cropModal.classList.add('open');
+      cropModal.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeCropModal() {
+      cropModal.classList.remove('open');
+      cropModal.setAttribute('aria-hidden', 'true');
+      activeCropSide = null;
+      dragState = null;
+    }
+
+    cropRect.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      const corner = e.target.dataset.corner || 'move';
+      dragState = { mode: corner, startX: e.clientX, startY: e.clientY, startCrop: { ...draftCrop } };
+      cropRect.setPointerCapture(e.pointerId);
+    });
+
+    cropRect.addEventListener('pointermove', (e) => {
+      if (!dragState) return;
+      const dx = (e.clientX - dragState.startX) / imgBounds.width;
+      const dy = (e.clientY - dragState.startY) / imgBounds.height;
+      const s = dragState.startCrop;
+      const minSize = 0.12;
+      let { x, y, w, h } = s;
+
+      if (dragState.mode === 'move') {
+        x = Math.min(1 - w, Math.max(0, s.x + dx));
+        y = Math.min(1 - h, Math.max(0, s.y + dy));
+      } else {
+        if (dragState.mode.includes('w')) {
+          const nx = Math.min(s.x + s.w - minSize, Math.max(0, s.x + dx));
+          w = s.w + (s.x - nx);
+          x = nx;
+        }
+        if (dragState.mode.includes('e')) {
+          w = Math.min(1 - s.x, Math.max(minSize, s.w + dx));
+        }
+        if (dragState.mode.includes('n')) {
+          const ny = Math.min(s.y + s.h - minSize, Math.max(0, s.y + dy));
+          h = s.h + (s.y - ny);
+          y = ny;
+        }
+        if (dragState.mode.includes('s')) {
+          h = Math.min(1 - s.y, Math.max(minSize, s.h + dy));
+        }
+      }
+      draftCrop = { x, y, w, h };
+      renderCropRect();
+    });
+
+    cropRect.addEventListener('pointerup', () => { dragState = null; });
+    cropRect.addEventListener('pointercancel', () => { dragState = null; });
+
+    cropAutoBtn.addEventListener('click', () => {
+      const detected = autoDetectCardCrop(cropStageImg);
+      draftCrop = detected || { x: 0.08, y: 0.15, w: 0.84, h: 0.7 };
+      renderCropRect();
+    });
+
+    cropResetBtn.addEventListener('click', () => {
+      draftCrop = { x: 0, y: 0, w: 1, h: 1 };
+      renderCropRect();
+    });
+
+    cropCancelBtn.addEventListener('click', closeCropModal);
+
+    cropApplyBtn.addEventListener('click', () => {
+      if (!activeCropSide) return;
+      slots[activeCropSide].crop = { ...draftCrop };
+      renderSlot(activeCropSide);
+      resetDownload();
+      closeCropModal();
+    });
+
+    // Reemplaza bakeImage por esta versión que aplica el recorte antes de rotar/espejar/filtrar
+    function bakeImage(slot) {
+      return new Promise((res, rej) => {
+        const img = new Image();
+        img.onload = () => {
+          const crop = slot.crop || { x: 0, y: 0, w: 1, h: 1 };
+          const sx = Math.round(crop.x * img.naturalWidth);
+          const sy = Math.round(crop.y * img.naturalHeight);
+          const sw = Math.max(1, Math.round(crop.w * img.naturalWidth));
+          const sh = Math.max(1, Math.round(crop.h * img.naturalHeight));
+
+          const rot = slot.rot % 360;
+          const c = document.createElement('canvas');
+          c.width = (rot === 90 || rot === 270) ? sh : sw;
+          c.height = (rot === 90 || rot === 270) ? sw : sh;
+          const ctx = c.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, c.width, c.height);
+          ctx.filter = getToneFilter();
+          ctx.translate(c.width / 2, c.height / 2);
+          ctx.rotate((rot * Math.PI) / 180);
+          if (mirrorToggle.checked) ctx.scale(-1, 1);
+          ctx.drawImage(img, sx, sy, sw, sh, -sw / 2, -sh / 2, sw, sh);
+          c.toBlob(async b => b ? res({ bytes: await b.arrayBuffer(), w: c.width, h: c.height }) : rej(), 'image/jpeg', 0.92);
+        };
+        img.onerror = rej;
+        img.src = slot.url;
+      });
+    }
+
   </script>
+    <div class="crop-modal" id="cropModal" aria-hidden="true">
+    <div class="crop-dialog">
+      <div class="crop-title" id="cropModalTitle">Recortar cédula</div>
+      <div class="crop-stage" id="cropStage">
+        <img id="cropStageImg" alt="Vista previa de recorte">
+        <div class="crop-rect" id="cropRect">
+          <div class="crop-handle" data-corner="nw"></div>
+          <div class="crop-handle" data-corner="ne"></div>
+          <div class="crop-handle" data-corner="sw"></div>
+          <div class="crop-handle" data-corner="se"></div>
+        </div>
+      </div>
+      <div class="crop-actions">
+        <button type="button" class="btn-sm" id="cropAutoBtn">✨ Auto-encuadrar</button>
+        <button type="button" class="btn-sm" id="cropResetBtn">Restablecer</button>
+        <button type="button" class="btn-sm" id="cropCancelBtn">Cancelar</button>
+        <button type="button" class="btn-sm primary" id="cropApplyBtn">Aplicar recorte</button>
+      </div>
+    </div>
+  </div>
+
 </body>
 </html>
