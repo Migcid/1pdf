@@ -56,6 +56,13 @@
     .caption-row { display: flex; align-items: center; gap: 0.5rem; padding-left: 1.4rem; }
     .caption-row label { font-size: 0.78rem; color: var(--muted); white-space: nowrap; }
     .caption-input { flex: 1; padding: 0.45rem 0.65rem; border: 1px solid var(--border); border-radius: 8px; font-size: 0.85rem; background: var(--card); color: var(--text); }
+    .page-titles-box { display: none; margin-bottom: 1.25rem; padding: 1rem; background: var(--item-bg); border: 1px solid var(--border); border-radius: 12px; }
+    .page-titles-header { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+    .page-titles-header h3 { font-size: 0.92rem; }
+    .page-titles-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.6rem; }
+    .page-title-field { display: flex; flex-direction: column; gap: 0.25rem; }
+    .page-title-field label { font-size: 0.76rem; color: var(--muted); font-weight: 600; }
+    .page-title-field input { padding: 0.45rem 0.65rem; border: 1px solid var(--border); border-radius: 8px; font-size: 0.85rem; background: var(--card); color: var(--text); }
     .icon-btn { background: var(--card); border: 1px solid var(--border); border-radius: 6px; width: 32px; height: 32px; cursor: pointer; color: var(--text); }
     .icon-btn:disabled { opacity: 0.35; cursor: not-allowed; }
     .icon-btn.delete:hover { background: #fee2e2; color: var(--danger); border-color: #fecaca; }
@@ -84,43 +91,6 @@
       .item-top { flex-wrap: wrap; }
       .item-actions { width: 100%; justify-content: flex-end; }
       .caption-row { padding-left: 0; flex-direction: column; align-items: stretch; }
-      .page-titles-box {
-  display: none;
-  margin-bottom: 1.25rem;
-  padding: 1rem;
-  background: var(--item-bg);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-}
-.page-titles-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-  margin-bottom: 0.75rem;
-}
-.page-titles-header h3 { font-size: 0.92rem; }
-.page-titles-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 0.6rem;
-}
-.page-title-field {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-.page-title-field label { font-size: 0.76rem; color: var(--muted); font-weight: 600; }
-.page-title-field input {
-  padding: 0.45rem 0.65rem;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  font-size: 0.85rem;
-  background: var(--card);
-  color: var(--text);
-}
-
       .drag-handle { display: none; }
     }
   </style>
@@ -133,7 +103,7 @@
     </div>
     <header>
       <h1>Imágenes a PDF</h1>
-      <p>Convierte fotos en un PDF con nombre bajo cada imagen, grilla de 1, 2 o 4 y descarga manual.</p>
+      <p>Convierte fotos en un PDF con nombre bajo cada imagen, título por hoja, grilla de 1, 2 o 4 y descarga manual.</p>
     </header>
     <div class="privacy-badge">🔒 Tus fotos nunca salen de tu equipo. Conversión 100% local.</div>
     <div class="drop-zone" id="dropZone">
@@ -145,11 +115,11 @@
     <div id="dragHint" class="drag-hint" style="display:none;">💡 Arrastra las tarjetas para cambiar el orden (o usa ▲ ▼)</div>
     <ul class="image-list" id="imageList"></ul>
     <div class="page-titles-box" id="pageTitlesBox">
-  <div class="page-titles-header">
-    <h3>Título por hoja (por defecto: "Documento PDF")</h3>
-    <button type="button" class="share-btn" id="syncAllTitlesBtn">Copiar hoja 1 a todas</button>
-  </div>
-  <div class="page-titles-list" id="pageTitlesList"></div>
+      <div class="page-titles-header">
+        <h3>Título por hoja (por defecto: "Documento PDF")</h3>
+        <button type="button" class="share-btn" id="syncAllTitlesBtn">Copiar hoja 1 a todas</button>
+      </div>
+      <div class="page-titles-list" id="pageTitlesList"></div>
     </div>
     <div id="controlsArea" style="display:none;">
       <div class="options-grid">
@@ -230,6 +200,71 @@
     const statusBox = document.getElementById('statusBox'), progressFill = document.getElementById('progressFill'), statusText = document.getElementById('statusText');
     const downloadBox = document.getElementById('downloadBox'), downloadPdfBtn = document.getElementById('downloadPdfBtn');
     const shareBox = document.getElementById('shareBox'), copyLinkBtn = document.getElementById('copyLinkBtn'), whatsappShareBtn = document.getElementById('whatsappShareBtn');
+    const pageTitlesBox = document.getElementById('pageTitlesBox'), pageTitlesList = document.getElementById('pageTitlesList'), syncAllTitlesBtn = document.getElementById('syncAllTitlesBtn');
+
+    const DEFAULT_PAGE_TITLE = 'Documento PDF';
+    let imageItems = [], draggedIndex = null, coffeeTimer = null, generatedPdf = null;
+    let pageTitles = [], pageTitlesDirty = [];
+
+    function getExpectedPageCount() {
+      const perPage = parseInt(perPageSelect.value, 10) || 1;
+      const sizeOpt = pageSizeSelect.value;
+      if (!imageItems.length) return 0;
+      if (perPage === 1 && sizeOpt === 'fit') return imageItems.length;
+      return Math.ceil(imageItems.length / perPage);
+    }
+
+    function renderPageTitlesInputs() {
+      const count = getExpectedPageCount();
+      if (count === 0) {
+        pageTitlesBox.style.display = 'none';
+        pageTitles = [];
+        pageTitlesDirty = [];
+        return;
+      }
+      const prevTitles = pageTitles.slice(0, count);
+      const prevDirty = pageTitlesDirty.slice(0, count);
+      pageTitles = Array.from({ length: count }, (_, idx) => prevTitles[idx] ?? DEFAULT_PAGE_TITLE);
+      pageTitlesDirty = Array.from({ length: count }, (_, idx) => prevDirty[idx] ?? false);
+
+      pageTitlesBox.style.display = 'block';
+      pageTitlesList.innerHTML = '';
+
+      pageTitles.forEach((title, idx) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'page-title-field';
+        wrap.innerHTML = `
+          <label for="pageTitle_${idx}">Hoja ${idx + 1}</label>
+          <input type="text" id="pageTitle_${idx}" value="${title.replace(/"/g, '&quot;')}" placeholder="${DEFAULT_PAGE_TITLE}">
+        `;
+        const input = wrap.querySelector(`#pageTitle_${idx}`);
+        input.addEventListener('input', (ev) => {
+          const val = ev.target.value;
+          pageTitles[idx] = val;
+          pageTitlesDirty[idx] = true;
+          if (idx === 0) {
+            for (let j = 1; j < pageTitles.length; j++) {
+              if (!pageTitlesDirty[j]) {
+                pageTitles[j] = val;
+                const otherInput = document.getElementById(`pageTitle_${j}`);
+                if (otherInput) otherInput.value = val;
+              }
+            }
+          }
+          resetGeneratedPdf();
+        });
+        pageTitlesList.appendChild(wrap);
+      });
+    }
+
+    syncAllTitlesBtn.addEventListener('click', () => {
+      if (!pageTitles.length) return;
+      const baseTitle = pageTitles[0] || DEFAULT_PAGE_TITLE;
+      pageTitles = pageTitles.map(() => baseTitle);
+      pageTitlesDirty = pageTitlesDirty.map((_, idx) => idx === 0);
+      renderPageTitlesInputs();
+      resetGeneratedPdf();
+    });
 
     function syncOptionStates() {
       const perPage = parseInt(perPageSelect.value, 10) || 1;
@@ -238,18 +273,17 @@
       Array.from(pageSizeSelect.options).forEach(opt => { if (opt.value === 'fit') opt.disabled = perPage > 1; });
       orientationSelect.disabled = isFit;
       marginSelect.disabled = isFit;
+      renderPageTitlesInputs();
     }
     perPageSelect.addEventListener('change', syncOptionStates);
     pageSizeSelect.addEventListener('change', syncOptionStates);
-
-    let imageItems = [], draggedIndex = null, coffeeTimer = null, generatedPdf = null;
 
     function hideCoffeeDelayBox() {
       if (coffeeTimer) { clearTimeout(coffeeTimer); coffeeTimer = null; }
       const coffeeBox = document.getElementById('coffeeDelayBox');
       if (coffeeBox) coffeeBox.style.display = 'none';
     }
-    function resetGeneratedPdf() {
+       function resetGeneratedPdf() {
       if (generatedPdf && generatedPdf.url) URL.revokeObjectURL(generatedPdf.url);
       generatedPdf = null;
       downloadBox.style.display = 'none';
@@ -268,6 +302,12 @@
     function addFiles(list) {
       const inc = Array.from(list).filter(f => f.type.startsWith('image/'));
       if (!inc.length) return alert('Selecciona imágenes válidas (JPG, PNG o WEBP).');
+      const keepDefaultNames = confirm(
+        'Las fotos tendrán un nombre por defecto (el nombre del archivo). Si deseas cambiar el nombre de cada imagen, presiona Cancelar para revisarlas una por una.'
+      );
+      if (!keepDefaultNames) {
+        alert('Puedes editar el campo "Nombre en PDF:" en cada tarjeta antes de generar el documento.');
+      }
       resetGeneratedPdf();
       inc.forEach(file => imageItems.push({ file, previewUrl: URL.createObjectURL(file), rotation: 0, label: stripExtension(file.name) }));
       renderList();
@@ -278,7 +318,7 @@
 
     function renderList() {
       imageListEl.innerHTML = '';
-      if (!imageItems.length) { summaryBar.style.display = 'none'; dragHint.style.display = 'none'; controlsArea.style.display = 'none'; statusBox.style.display = 'none'; resetGeneratedPdf(); return; }
+      if (!imageItems.length) { summaryBar.style.display = 'none'; dragHint.style.display = 'none'; controlsArea.style.display = 'none'; statusBox.style.display = 'none'; renderPageTitlesInputs(); resetGeneratedPdf(); return; }
       summaryBar.style.display = 'flex'; dragHint.style.display = imageItems.length > 1 ? 'block' : 'none'; controlsArea.style.display = 'block';
       syncOptionStates();
       let total = 0;
@@ -364,17 +404,12 @@
       if (!imageItems.length) return;
       convertBtn.disabled = true; clearBtn.disabled = true;
       statusBox.style.display = 'block';
-      const keepDefaultNames = confirm(
-  'Las fotos tendrán un nombre por defecto (el nombre del archivo). Si deseas cambiar el nombre de cada imagen, presiona Cancelar para revisarlas una por una.'
-);
-if (!keepDefaultNames) {
-  alert('Puedes editar el campo "Nombre en PDF:" en cada tarjeta antes de generar el documento.');
-}
       resetGeneratedPdf();
       progressFill.style.width = '5%';
       try {
         const pdfDoc = await PDFDocument.create();
         const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
+        const fontBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
         const perPage = parseInt(perPageSelect.value, 10) || 1;
         const sizeOpt = pageSizeSelect.value;
         const orientOpt = orientationSelect.value;
@@ -393,11 +428,22 @@ if (!keepDefaultNames) {
         }
 
         if (perPage === 1 && sizeOpt === 'fit') {
-          embeddedList.forEach(({ img, w, h, label }) => {
+          embeddedList.forEach(({ img, w, h, label }, idx) => {
+            const cleanPageTitle = sanitizePdfText(pageTitles[idx] ?? DEFAULT_PAGE_TITLE);
+            const headerSpace = cleanPageTitle ? 30 : 0;
             const cleanLabel = sanitizePdfText(label);
             const captionSpace = cleanLabel ? 28 : 0;
-            const page = pdfDoc.addPage([w, h + captionSpace]);
+            const page = pdfDoc.addPage([w, h + headerSpace + captionSpace]);
+
+            if (cleanPageTitle) {
+              const titleSize = Math.max(11, Math.min(20, w * 0.03));
+              const titleText = fitTextToWidth(fontBold, cleanPageTitle, titleSize, w - 24);
+              const titleW = fontBold.widthOfTextAtSize(titleText, titleSize);
+              page.drawText(titleText, { x: (w - titleW) / 2, y: h + captionSpace + (headerSpace - titleSize) / 2, size: titleSize, font: fontBold, color: rgb(0.08, 0.12, 0.22) });
+            }
+
             page.drawImage(img, { x: 0, y: captionSpace, width: w, height: h });
+
             if (cleanLabel) {
               const fontSize = Math.max(10, Math.min(18, w * 0.025));
               const text = fitTextToWidth(font, cleanLabel, fontSize, w - 24);
@@ -424,9 +470,18 @@ if (!keepDefaultNames) {
             [pW, pH] = isLandscape ? [Math.max(pW, pH), Math.min(pW, pH)] : [Math.min(pW, pH), Math.max(pW, pH)];
             const page = pdfDoc.addPage([pW, pH]);
 
+            const cleanPageTitle = sanitizePdfText(pageTitles[p] ?? DEFAULT_PAGE_TITLE);
+            const headerSpace = cleanPageTitle ? 26 : 0;
+            if (cleanPageTitle) {
+              const titleSize = 13;
+              const titleText = fitTextToWidth(fontBold, cleanPageTitle, titleSize, pW - margin * 2);
+              const titleW = fontBold.widthOfTextAtSize(titleText, titleSize);
+              page.drawText(titleText, { x: (pW - titleW) / 2, y: pH - Math.max(12, margin * 0.5) - titleSize, size: titleSize, font: fontBold, color: rgb(0.08, 0.12, 0.22) });
+            }
+
             const { cols, rows } = getGridConfig(perPage, isLandscape);
             const availW = Math.max(1, pW - margin * 2 - gap * (cols - 1));
-            const availH = Math.max(1, pH - margin * 2 - gap * (rows - 1));
+            const availH = Math.max(1, pH - margin * 2 - headerSpace - gap * (rows - 1));
             const cellW = availW / cols;
             const cellH = availH / rows;
 
@@ -434,7 +489,7 @@ if (!keepDefaultNames) {
               const col = idx % cols;
               const row = Math.floor(idx / cols);
               const cellX = margin + col * (cellW + gap);
-              const cellY = pH - margin - (row + 1) * cellH - row * gap;
+              const cellY = pH - margin - headerSpace - (row + 1) * cellH - row * gap;
 
               const cleanLabel = sanitizePdfText(label);
               const captionFontSize = perPage === 4 ? 8.5 : (perPage === 2 ? 9.5 : 11);
