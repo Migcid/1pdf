@@ -224,6 +224,24 @@
       } catch (e) { console.error(e); statusText.textContent = 'Error al unir los PDFs.'; } finally { mergeBtn.disabled = false; clearBtn.disabled = false; }
     });
     copyLinkBtn.addEventListener('click', async () => { await navigator.clipboard.writeText(window.location.href); copyLinkBtn.textContent = '¡Copiado!'; setTimeout(() => copyLinkBtn.textContent = 'Copiar enlace', 2000); });
+    async function stampFooterUrl(pdfDoc, urlText = 'migcid.github.io/1pdf/') {
+  const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
+  const label = `Generado sin papel en ${urlText}`;
+  const fontSize = 8;
+
+  pdfDoc.getPages().forEach((page) => {
+    const { width } = page.getSize();
+    const textW = font.widthOfTextAtSize(label, fontSize);
+    page.drawText(label, {
+      x: (width - textW) / 2,
+      y: 12,
+      size: fontSize,
+      font,
+      color: rgb(0.45, 0.5, 0.58)
+    });
+  });
+}
+
   </script>
 </body>
 </html>
