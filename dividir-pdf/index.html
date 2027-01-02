@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dividir PDF por Tamaño - 100% Privado y Local</title>
+  <title>Dividir PDF por Tamaño - ÁrbolPDF · 100% Privado y Local</title>
+  <link rel="icon" type="image/jpeg" href="../logo-arbolpdf.jpg">
   <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <style>
@@ -26,9 +27,10 @@
     .back-link { color: var(--primary); text-decoration: none; font-size: 0.88rem; font-weight: 600; }
     .theme-btn { background: var(--item-bg); border: 1px solid var(--border); color: var(--text); padding: 0.35rem 0.75rem; border-radius: 999px; font-size: 0.8rem; cursor: pointer; }
     header { text-align: center; margin-bottom: 1.25rem; }
+    .tool-logo { display: block; width: auto; max-width: min(220px, 100%); height: auto; margin: 0 auto 0.65rem auto; background: #ffffff; border-radius: 12px; padding: 0.35rem 0.75rem; border: 1px solid var(--border); }
     header h1 { font-size: 1.65rem; margin-bottom: 0.4rem; }
     header p { color: var(--muted); font-size: 0.95rem; }
-    .privacy-badge { display: flex; align-items: center; justify-content: center; background: var(--badge-bg); color: var(--badge-text); border: 1px solid var(--badge-border); border-radius: 999px; padding: 0.45rem 1rem; font-size: 0.84rem; margin: 0 auto 1.5rem auto; width: fit-content; }
+    .privacy-badge { display: flex; align-items: center; justify-content: center; background: var(--badge-bg); color: var(--badge-text); border: 1px solid var(--badge-border); border-radius: 999px; padding: 0.45rem 1rem; font-size: 0.84rem; margin: 0 auto 1.5rem auto; width: fit-content; text-align: center; }
     .drop-zone { border: 2px dashed var(--muted); border-radius: 12px; padding: 2rem 1rem; text-align: center; cursor: pointer; background: var(--drop-bg); margin-bottom: 1.5rem; }
     .drop-zone:hover, .drop-zone.dragover { border-color: var(--primary); background: var(--badge-bg); }
     .drop-zone p { font-weight: 600; color: var(--primary); margin-bottom: 0.3rem; }
@@ -47,19 +49,21 @@
     .progress-bar-bg { width: 100%; height: 10px; background: var(--btn-sec-bg); border-radius: 999px; overflow: hidden; margin-bottom: 0.5rem; }
     .progress-bar-fill { height: 100%; width: 0%; background: var(--primary); transition: width 0.2s; }
     .status-text { font-size: 0.88rem; color: var(--muted); text-align: center; }
+    .site-footer { margin-top: 1.75rem; padding-top: 1rem; border-top: 1px solid var(--border); text-align: center; font-size: 0.82rem; color: var(--muted); }
+    .site-footer a { color: var(--primary); text-decoration: none; font-weight: 600; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-    
   </style>
 </head>
 <body>
   <div class="container">
     <div class="top-bar">
-      <a href="../" class="back-link">← Volver al inicio</a>
+      <a href="../" class="back-link">← Volver a ÁrbolPDF</a>
       <button type="button" class="theme-btn" id="themeToggle">🌙 Modo oscuro</button>
     </div>
     <header>
+      <img src="../logo-arbolpdf.jpg" alt="ÁrbolPDF" class="tool-logo">
       <h1>Dividir PDF por tamaño</h1>
-      <p>Separa un PDF pesado en varias partes más livianas y descárgalas en un ZIP.</p>
+      <p>Separa un PDF pesado en varias partes más livianas sin imprimir papel y descárgalas en un ZIP.</p>
     </header>
     <div class="privacy-badge">🔒 Procesamiento 100% local en tu equipo.</div>
     <div class="drop-zone" id="dropZone">
@@ -81,22 +85,24 @@
       <div class="status-text" id="statusText">Preparando...</div>
     </div>
     <div id="coffeeDelayBox" style="display:none; margin-top:1.25rem; padding:1.2rem; background:#fffbeb; border:1px solid #fde68a; border-radius:14px; text-align:center; animation: fadeIn 0.4s ease;">
-  <p style="color:#92400e; font-weight:700; font-size:0.98rem; margin-bottom:0.25rem;">
-    ☕ ¡Trabajo listo y sin ver ni un anuncio!
-  </p>
-  <p style="color:#78350f; font-size:0.84rem; margin-bottom:0.9rem;">
-    Si te ahorramos tiempo, apóyanos con un café voluntario para seguir 100% libres de publicidad:
-  </p>
-  <div style="display:flex; justify-content:center; gap:0.6rem; flex-wrap:wrap;">
-    <a href="https://mpago.la/TU-LINK-500" target="_blank" rel="noopener" style="background:#f59e0b; color:#fff; text-decoration:none; font-weight:700; font-size:0.9rem; padding:0.55rem 1.1rem; border-radius:9px;">☕ $500</a>
-    <a href="https://mpago.la/TU-LINK-1000" target="_blank" rel="noopener" style="background:#f59e0b; color:#fff; text-decoration:none; font-weight:700; font-size:0.9rem; padding:0.55rem 1.1rem; border-radius:9px;">☕ $1.000</a>
-    <a href="https://mpago.la/TU-LINK-2000" target="_blank" rel="noopener" style="background:#f59e0b; color:#fff; text-decoration:none; font-weight:700; font-size:0.9rem; padding:0.55rem 1.1rem; border-radius:9px;">☕ $2.000</a>
-  </div>
-</div>
-
+      <p style="color:#92400e; font-weight:700; font-size:0.98rem; margin-bottom:0.25rem;">
+        ☕ ¡Trabajo listo y sin ver ni un anuncio!
+      </p>
+      <p style="color:#78350f; font-size:0.84rem; margin-bottom:0.9rem;">
+        Si te ahorramos tiempo y papel, apóyanos con un café voluntario para seguir 100% libres de publicidad:
+      </p>
+      <div style="display:flex; justify-content:center; gap:0.6rem; flex-wrap:wrap;">
+        <a href="https://mpago.la/TU-LINK-500" target="_blank" rel="noopener" style="background:#f59e0b; color:#fff; text-decoration:none; font-weight:700; font-size:0.9rem; padding:0.55rem 1.1rem; border-radius:9px;">☕ $500</a>
+        <a href="https://mpago.la/TU-LINK-1000" target="_blank" rel="noopener" style="background:#f59e0b; color:#fff; text-decoration:none; font-weight:700; font-size:0.9rem; padding:0.55rem 1.1rem; border-radius:9px;">☕ $1.000</a>
+        <a href="https://mpago.la/TU-LINK-2000" target="_blank" rel="noopener" style="background:#f59e0b; color:#fff; text-decoration:none; font-weight:700; font-size:0.9rem; padding:0.55rem 1.1rem; border-radius:9px;">☕ $2.000</a>
+      </div>
+    </div>
+    <footer class="site-footer">
+      ÁrbolPDF · Sin papel y 100% local · <a href="https://migcid.github.io/arbolpdf/" target="_blank" rel="noopener">migcid.github.io/arbolpdf/</a>
+    </footer>
   </div>
   <script>
-    const { PDFDocument } = PDFLib;
+    const { PDFDocument, StandardFonts, rgb } = PDFLib;
     const themeToggle = document.getElementById('themeToggle');
     function applyTheme(t) { document.documentElement.setAttribute('data-theme', t); themeToggle.textContent = t === 'dark' ? '☀️ Modo claro' : '🌙 Modo oscuro'; }
     applyTheme(localStorage.getItem('pdf_theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
@@ -113,6 +119,25 @@
     const statusBox = document.getElementById('statusBox');
     const progressFill = document.getElementById('progressFill');
     const statusText = document.getElementById('statusText');
+
+    async function stampFooterUrl(pdfDoc, urlText = 'migcid.github.io/arbolpdf/') {
+      const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
+      const safeUrl = String(urlText).replace(/[^\x20-\x7E]/g, '');
+      const fontSize = 8;
+      const pages = pdfDoc.getPages();
+      pages.forEach((page, idx) => {
+        const { width } = page.getSize();
+        const label = `Generado sin papel en ${safeUrl}  -  Hoja ${idx + 1}/${pages.length}`;
+        const textW = font.widthOfTextAtSize(label, fontSize);
+        page.drawText(label, {
+          x: Math.max(12, (width - textW) / 2),
+          y: 12,
+          size: fontSize,
+          font,
+          color: rgb(0.45, 0.5, 0.58)
+        });
+      });
+    }
 
     dropZone.addEventListener('click', () => fileInput.click());
     dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
@@ -157,11 +182,11 @@
 
           const currentBytes = await partDoc.save();
           if (currentBytes.byteLength >= maxBytes && currentPages > 1) {
-            // Quitar última página para no pasarse del límite y guardar parte
             const prevDoc = await PDFDocument.create();
             const indices = Array.from({ length: currentPages - 1 }, (_, k) => k);
             const pagesToKeep = await prevDoc.copyPages(partDoc, indices);
             pagesToKeep.forEach(p => prevDoc.addPage(p));
+            await stampFooterUrl(prevDoc, 'migcid.github.io/arbolpdf/');
             zip.file(`${baseName}_parte_${partNum}.pdf`, await prevDoc.save());
             partNum++;
 
@@ -174,6 +199,7 @@
         }
 
         if (currentPages > 0) {
+          await stampFooterUrl(partDoc, 'migcid.github.io/arbolpdf/');
           zip.file(`${baseName}_parte_${partNum}.pdf`, await partDoc.save());
         }
 
@@ -192,9 +218,9 @@
         progressFill.style.width = '100%';
         statusText.textContent = `¡Listo! Se crearon ${partNum} parte(s) en el ZIP.`;
         setTimeout(() => {
-  const coffeeBox = document.getElementById('coffeeDelayBox');
-  if (coffeeBox) coffeeBox.style.display = 'block';
-}, 2000);
+          const coffeeBox = document.getElementById('coffeeDelayBox');
+          if (coffeeBox) coffeeBox.style.display = 'block';
+        }, 2000);
       } catch (err) {
         console.error(err);
         statusText.textContent = 'Error al dividir el PDF. Verifica que no esté dañado o protegido.';
@@ -204,4 +230,4 @@
     });
   </script>
 </body>
-</html>
+</html
